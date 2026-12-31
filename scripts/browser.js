@@ -22,7 +22,7 @@ try {
     if (req.url().includes("/api/")) errors.push(req.url());
   });
   page.setDefaultTimeout(8000);
-  await page.goto(server.resolvedUrls.local[0], {
+  await page.goto(server.resolvedUrls.local[0] + "?view=archive", {
     waitUntil: "domcontentloaded",
   });
   await page.locator(".bubble").first().waitFor();
@@ -73,6 +73,49 @@ try {
   await page.locator(".record").first().click();
   await page.locator(".popup").waitFor();
   assert.deepEqual(errors, []);
+  await page.setViewportSize({ width: 1400, height: 900 });
+  const now = Date.now();
+  const live = {
+    checked: now,
+    feeds: {
+      scl: {
+        state: "ok",
+        modified: now - 9000000,
+        rows: [
+          {
+            place: "Seattle",
+            key: "scl",
+            cause: "Wind",
+            reports: 2,
+            affected: 25,
+          },
+        ],
+      },
+      tpu: { state: "ok", modified: null, rows: [] },
+      sno: { state: "unavailable", modified: null, rows: [] },
+    },
+  };
+  await page.route("https://raw.githubusercontent.com/**/latest.json", (r) =>
+    r.fulfill({ json: live }),
+  );
+  await page.goto(server.resolvedUrls.local[0]);
+  await page.locator("#checked.current").waitFor();
+  assert.deepEqual(await stats(), ["25", "2"]);
+  await page.getByText("Analytics", { exact: true }).click();
+  await page.getByRole("button", { name: "Reports", exact: true }).click();
+  assert.equal(
+    await page.locator(".breakdown strong").first().textContent(),
+    "2",
+  );
+  await page.keyboard.press("Escape");
+  live.checked = now - 46 * 60000;
+  await page.reload();
+  await page
+    .getByText(/Collection delayed/)
+    .first()
+    .waitFor();
+  assert.deepEqual(await stats(), ["—", "—"]);
+  assert.equal(await page.locator(".bubble").count(), 0);
   console.log("Browser checks passed");
 } finally {
   await browser?.close();

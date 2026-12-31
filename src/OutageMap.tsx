@@ -22,7 +22,7 @@ function home(map: L.Map) {
     { animate: false },
   );
 }
-function popup(map: L.Map, area: Area) {
+function popup(map: L.Map, area: Area, label: string) {
   const content = document.createElement("div");
   content.className = "popup";
   const add = (tag: string, text: string) => {
@@ -30,7 +30,7 @@ function popup(map: L.Map, area: Area) {
     el.textContent = text;
     content.append(el);
   };
-  add("small", "Dec 23, 2026 · Snapshot");
+  add("small", label);
   add("h3", "Near " + area.name);
   add(
     "strong",
@@ -55,7 +55,12 @@ function popup(map: L.Map, area: Area) {
     .setContent(content)
     .openOn(map);
 }
-function draw(map: L.Map, markers: L.LayerGroup, areas: Area[]) {
+function draw(
+  map: L.Map,
+  markers: L.LayerGroup,
+  areas: Area[],
+  timestamp: string,
+) {
   markers.clearLayers();
   const zoom = map.getZoom();
   const groups: { pt: L.Point; items: Area[]; n: number }[] = [];
@@ -92,14 +97,19 @@ function draw(map: L.Map, markers: L.LayerGroup, areas: Area[]) {
     });
     marker
       .on("click", () => {
-        if (items.length === 1) popup(map, items[0]);
+        if (items.length === 1) popup(map, items[0], timestamp);
         else map.setView(items[0], Math.min(18, zoom + 1.75));
       })
       .addTo(markers);
   }
 }
-type Props = { areas: Area[]; focus: Area | null; reset: number };
-export default function OutageMap({ areas, focus, reset }: Props) {
+type Props = {
+  areas: Area[];
+  focus: Area | null;
+  reset: number;
+  label: string;
+};
+export default function OutageMap({ areas, focus, reset, label }: Props) {
   const node = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const ref = useRef<L.Map | null>(null);
@@ -170,7 +180,7 @@ export default function OutageMap({ areas, focus, reset }: Props) {
   useEffect(() => {
     const map = ref.current!,
       markers = L.layerGroup().addTo(map);
-    const redraw = () => draw(map, markers, areas);
+    const redraw = () => draw(map, markers, areas, label);
     map.closePopup();
     redraw();
     map.on("zoomend", redraw);
@@ -178,7 +188,7 @@ export default function OutageMap({ areas, focus, reset }: Props) {
       map.off("zoomend", redraw);
       markers.remove();
     };
-  }, [areas]);
+  }, [areas, label]);
   useEffect(() => {
     const map = ref.current!;
     if (!showTerritories) return;
@@ -231,7 +241,7 @@ export default function OutageMap({ areas, focus, reset }: Props) {
     const map = ref.current!;
     setQuery("");
     map.setView(focus, 13, { animate: false });
-    popup(map, focus);
+    popup(map, focus, label);
   }, [focus]);
   function search([name, lat, lng]: (typeof places)[number]) {
     ref.current!.closePopup().setView([lat, lng], 12, { animate: false });

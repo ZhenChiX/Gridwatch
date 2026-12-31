@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.2.0 · 2026-12-31
+
+- Added GitHub Pages hosting and a shared GitHub Actions collector with a 15-minute target interval.
+- Added five-minute visible-tab checks, provider status, Pacific timestamps and a 45-minute expiry.
+- Expanded Analytics with utility, cause and place comparisons by report or customer count.
+- Retained the December 23 example in a separate archive view.
+
 ## 0.1.0 · 2026-12-31
 
 First GitHub release of the static Greater Seattle outage viewer.

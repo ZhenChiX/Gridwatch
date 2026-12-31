@@ -1,10 +1,10 @@
 # Gridwatch
 
-**Greater Seattle power outages · v0.1.0 · Static GIS demo**
+**[Open the live map](https://zhenchix.github.io/Gridwatch/)** · [Update guide](docs/UPDATES.md) · [Archived example](https://zhenchix.github.io/Gridwatch/?view=archive)
 
-Explore how outage reports were distributed around Puget Sound at **11:43 a.m. Pacific on December 23, 2026**. Choose utilities, compare reported causes, and download the filtered summary. This independent project uses an archived snapshot. Use your utility’s official map for current conditions.
+Explore reported outages around Puget Sound. Select utilities, compare nearby places, switch between estimated customers and report counts in Analytics, and export selected data. An independent collector runs on a 15-minute target schedule. The page checks the shared summary every five minutes while visible. The timestamp shows collection time. Scheduling and provider delays can affect freshness. For current safety or restoration instructions, use official utility maps.
 
-![Gridwatch desktop view with the December snapshot and selected utility totals](docs/gridwatch.png)
+![Gridwatch desktop view showing collection time, refresh schedule and utility totals](docs/gridwatch.png)
 
 [Technology and architecture](docs/TECH_STACK.md) · [Data sources and limitations](docs/DATA.md) · [Milestones](docs/ROADMAP.md) · [Release notes](CHANGELOG.md)
 
@@ -17,9 +17,11 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. To test the static build, run `npm run check` and then `npm run preview`. Any static web host can serve the contents of `dist/` over HTTP. Relative asset paths support a project subdirectory such as `/Gridwatch/`. The basemap loads from Esri over the network.
+Open the local URL printed by Vite. To test the static build, run `npm run check` and then `npm run preview`. Any static web host can serve the contents of `dist/` over HTTP. Relative asset paths support a project subdirectory such as `/Gridwatch/`. The basemap loads from Esri and the latest file comes from GitHub over the network. See [operations](docs/UPDATES.md) for branch roles and troubleshooting.
 
-## Explore the map
+## Try the archived example
+
+Open [the fixed December 23 example](https://zhenchix.github.io/Gridwatch/?view=archive) to reproduce these counts.
 
 1. Select Seattle City Light alone. The summary should show 358 reports and an estimated 1,286 affected customers.
 2. Choose a nearby place to see its utility and cause breakdown. Zoom in to separate markers. Circles show affected counts summed across the grouped places.
@@ -37,7 +39,7 @@ The markers represent **51 nearby place labels**. They are approximate and canno
 
 ## Verify a change
 
-- `npm test` runs six data and export tests without a browser.
+- `npm test` runs ten data and export tests without a browser.
 - `npm run check` runs those tests, TypeScript checks and the production build.
 - `npm run test:browser` starts a temporary preview of the built files under a subpath. It checks desktop and mobile workflows, captures screenshots in `artifacts/` and exits. It requires Chromium, port 4178 and internet access for map tiles. Set `CHROMIUM_PATH` if Chromium is outside `/usr/bin/chromium`.
 

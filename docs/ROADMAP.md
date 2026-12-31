@@ -1,6 +1,6 @@
 # Gridwatch milestones
 
-Each milestone has a testable outcome. Only the static demo is implemented. Future stack and hosting choices are proposals.
+Each milestone has a testable outcome. The static demo and shared GitHub Actions collector are implemented. Future stack and hosting choices are proposals.
 
 ## v0.1.0 · Static regional viewer — complete
 
@@ -11,7 +11,13 @@ Each milestone has a testable outcome. Only the static demo is implemented. Futu
 
 **Acceptance** — The included example reconciles to 453 reports and 1,638 estimated affected customers without calling a live outage API.
 
-## v0.2 · GIS quality and reproducible updates
+## v0.2 · Shared live summary — implemented
+
+- [x] Serve the browser application on GitHub Pages with a separate scheduled data branch.
+- [x] Display check times, explain refresh intervals and hide expired counts.
+- [x] Compare impact, reports and nearby places in Analytics.
+
+## v0.2.x · GIS quality and reproducible updates
 
 - [ ] Verify coverage, field units, update terms and reuse permissions with data publishers. Keep unsupported utilities link-only.
 - [ ] Replace the archived boundary layer with a maintained, licensed alternative. Record publication date, source CRS and simplification tolerance.
@@ -20,7 +26,7 @@ Each milestone has a testable outcome. Only the static demo is implemented. Futu
 
 **Acceptance** — A second authorized snapshot can be validated, substituted and built with a reconciliation report and no application code edits.
 
-## v0.3 · Hosted collection and API
+## v0.3 · Migrate the shared collector to a hosted API
 
 - [ ] Retain the static React frontend. Evaluate a Node.js/TypeScript API with a separate scheduled collector. Publish a versioned JSON schema for observations, coverage and errors.
 - [ ] Set a provider-specific polling budget. Start with a ten-minute interval only where permitted. Honor retry instructions and avoid duplicate upstream requests.

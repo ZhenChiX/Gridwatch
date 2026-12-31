@@ -1,6 +1,10 @@
 # Snapshot and GIS methodology
 
-## Provenance
+## Latest observations
+
+Read the [update guide](UPDATES.md) for timing, failures and the live file. Live collection uses the three provider sources below. The 45-minute freshness rule applies to **collection time**. An incident's edit date alone is insufficient to determine whether power has been restored. The snapshot validator and original figures below describe the fixed example only.
+
+## Archive provenance
 
 The earlier Gridwatch prototype collected an example at **2026-12-23 19:43:31 UTC**. The static release preserves grouped counts from this single observation. It contains no provider incident IDs, individual incident locations or estimated restoration times.
 

@@ -10,7 +10,7 @@ import {
   Check,
   ChevronRight,
   CircleHelp,
-  Download,
+  Clock3,
   Info,
   Map as MapIcon,
   Users,
@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import {
   colors,
-  csv,
   fmt,
   grade,
   groupByPlace,
@@ -27,34 +26,30 @@ import {
   stamp,
   sum,
   utilities,
-  validate,
   type Area,
   type Key,
-  type Row,
   type Snapshot,
 } from "./model";
-import data from "./snapshot.json";
+import { archive, useReports } from "./useReports";
 import OutageMap from "./OutageMap";
 
-validate(data);
-const snapshot: Snapshot = data;
-function download(rows: Row[]) {
-  const url = URL.createObjectURL(
-    new Blob([csv(rows)], { type: "text/csv;charset=utf-8" }),
-  );
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "gridwatch-2026-12-23.csv";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-function Coverage() {
+import Analytics from "./Analytics";
+function Coverage({
+  snapshot,
+  available,
+}: {
+  snapshot: Snapshot;
+  available: Key[];
+}) {
   return (
     <>
       <h1>Data & coverage</h1>
       <p>
-        This archived example was captured on {stamp(snapshot.checked)}. Check
-        the utility maps for current conditions and outage reporting.
+        {archive ? "Archived example" : "Last collection"} ·{" "}
+        {stamp(snapshot.checked)}.
+        {!archive &&
+          " Updates are scheduled every 15 minutes. GitHub may delay a run. The map checks for changes every five minutes while visible."}
+        Check the utility maps for current conditions and outage reporting.
       </p>
       {([...keys, "pse"] as const).map((key) => (
         <div className="source" key={key}>
@@ -62,14 +57,42 @@ function Coverage() {
             {utilities[key].name} ↗
           </a>
           <small>
-            {key === "pse" ? "Link only" : stamp(snapshot.sources[key])}
+            {key === "pse"
+              ? "Link only"
+              : !available.includes(key)
+                ? "Unavailable"
+                : snapshot.sources[key]
+                  ? "Edited " + stamp(snapshot.sources[key])
+                  : "Checked " + stamp(snapshot.checked)}
           </small>
         </div>
       ))}
       <p>
-        Times show the latest incident edit for Seattle and SnoPUD, and the
-        layer edit for Tacoma. PSE and county totals are excluded. Some
-        underground networks are absent from Seattle’s map.
+        An old incident edit can still appear in a fresh response. A missing
+        source is excluded.{" "}
+        {archive
+          ? "Tacoma shows its layer edit."
+          : "Shared data expires after 45 minutes."}{" "}
+        PSE and county totals are excluded. Some underground networks are absent
+        from Seattle’s map.
+      </p>
+      <h2>What do the times mean?</h2>
+      <p>
+        “Checked” tells you when Gridwatch collected the reports. “Edited” is
+        the most recent change to an incident in that feed. These times can
+        differ during a long outage. All times are Pacific.
+      </p>
+      <p>
+        Refreshing this page reads the shared file. It does not request new
+        reports from utilities. Caching and delayed GitHub runs can add several
+        minutes.{" "}
+        <a
+          href="https://github.com/ZhenChiX/Gridwatch/blob/main/docs/UPDATES.md"
+          target="_blank"
+          rel="noopener"
+        >
+          Update guide ↗
+        </a>
       </p>
       <h2>How to read this map</h2>
       <p>
@@ -86,57 +109,12 @@ function Coverage() {
     </>
   );
 }
-function Analytics({ rows }: { rows: Row[] }) {
-  const total = sum(rows);
-  const causes = new Map<string, number>();
-  for (const r of rows)
-    causes.set(r.cause, (causes.get(r.cause) ?? 0) + r.affected);
-  return (
-    <>
-      <h1>Outage analytics</h1>
-      <p>
-        Dec 23, 2026 · {total.reports} reports · {fmt(total.affected)} estimated
-        affected
-      </p>
-      <h2>Customers affected by cause</h2>
-      {[...causes]
-        .sort((a, b) => b[1] - a[1])
-        .map(([cause, count]) => (
-          <div key={cause}>
-            <div className="source">
-              {cause}
-              <strong>{fmt(count)}</strong>
-            </div>
-            <div className="bar">
-              <span
-                style={{
-                  background: "#2563eb",
-                  width: (100 * count) / (total.affected || 1) + "%",
-                }}
-              />
-            </div>
-          </div>
-        ))}
-      <p>
-        {!rows.length
-          ? "Select a utility to see data."
-          : "Labels come from each utility. “Current Outage” means the report did not specify a cause."}
-      </p>
-      <button
-        className="export"
-        disabled={!rows.length}
-        onClick={() => download(rows)}
-      >
-        <Download />
-        Export selected data (.csv)
-      </button>
-    </>
-  );
-}
 function AreaList({
   areas,
   locate,
+  empty,
 }: {
+  empty: string;
   areas: Area[];
   locate: (a: Area) => void;
 }) {
@@ -173,9 +151,7 @@ function AreaList({
           <ChevronRight />
         </button>
       ))}
-      {!items.length && (
-        <p className="muted">Select a utility to display reports.</p>
-      )}
+      {!items.length && <p className="muted">{empty}</p>}
       {items.length > 6 && (
         <button className="more" onClick={() => expand(!expanded)}>
           {expanded ? "Show fewer" : "View all " + items.length + " places"}
@@ -185,6 +161,22 @@ function AreaList({
   );
 }
 function App() {
+  const { snapshot, available, stale, failed, waiting } = useReports();
+  const status = archive
+    ? "Archive"
+    : waiting
+      ? "Checking feeds…"
+      : stale
+        ? "Stale"
+        : failed
+          ? snapshot.checked
+            ? "Cached"
+            : "Update failed"
+          : available.length
+            ? "Checked"
+            : "Feeds unavailable";
+  const label =
+    status + (snapshot.checked ? " · " + stamp(snapshot.checked) : "");
   const [selection, select] = useState<Key[]>([...keys]);
   const [panel, show] = useState(false);
   const [focus, focusOn] = useState<Area | null>(null);
@@ -193,10 +185,20 @@ function App() {
   const dialog = useRef<HTMLDialogElement>(null);
   const rows = useMemo(
     () => snapshot.rows.filter((r) => selection.includes(r.key)),
-    [selection],
+    [selection, snapshot],
   );
   const areas = useMemo(() => groupByPlace(rows), [rows]);
   const total = sum(rows);
+  const hasData = selection.some((k) => available.includes(k));
+  const empty = waiting
+    ? "Checking feeds…"
+    : stale
+      ? "Collection delayed. Outdated totals hidden."
+      : !available.length
+        ? "Feeds unavailable. Check the utility maps."
+        : hasData
+          ? "No reports from the selected feeds."
+          : "Select a reporting utility.";
   function change(next: Key[]) {
     focusOn(null);
     select(next);
@@ -204,6 +206,7 @@ function App() {
   function modal(page: typeof details) {
     display(page);
     dialog.current?.showModal();
+    dialog.current?.scrollTo(0, 0);
   }
   return (
     <>
@@ -230,7 +233,20 @@ function App() {
           </button>
         </nav>
         <div className="right">
-          <span id="checked">Snapshot · {stamp(snapshot.checked)}</span>
+          <button
+            onClick={() => modal("coverage")}
+            title="How often does Gridwatch update?"
+            id="checked"
+            className={
+              archive ? "" : !available.length || failed ? "delayed" : "current"
+            }
+            aria-live="polite"
+          >
+            {label}
+          </button>
+          <a id="mode" href={archive ? "./" : "?view=archive"}>
+            {archive ? "Live map" : "Archive"}
+          </a>
           <button
             id="info"
             aria-label="Data sources"
@@ -255,14 +271,14 @@ function App() {
                   <Users />
                   Customers affected
                 </span>
-                <strong>{rows.length ? fmt(total.affected) : "—"}</strong>
+                <strong>{hasData ? fmt(total.affected) : "—"}</strong>
               </div>
               <div>
                 <span>
                   <Zap />
                   Reports
                 </span>
-                <strong>{rows.length ? fmt(total.reports) : "—"}</strong>
+                <strong>{hasData ? fmt(total.reports) : "—"}</strong>
               </div>
             </div>
             <div className="bar">
@@ -279,29 +295,56 @@ function App() {
                 ))}
             </div>
           </div>
+          <button className="update-note" onClick={() => modal("coverage")}>
+            <Clock3 />
+            <span>
+              <strong>
+                {archive
+                  ? "Archived example"
+                  : "Updates scheduled every 15 min"}
+              </strong>
+              <small>
+                {archive
+                  ? "Switch to Live map for recent data"
+                  : "Page checks every 5 min"}{" "}
+                · {available.length}/3 feeds
+              </small>
+            </span>
+            <ChevronRight />
+          </button>
           <section className="providers">
             <div className="sectionTitle">
               <h2>Utilities</h2>
               <button
                 className="textbtn"
                 onClick={() =>
-                  change(selection.length === keys.length ? [] : [...keys])
+                  change(
+                    available.length > 0 &&
+                      available.every((k) => selection.includes(k))
+                      ? []
+                      : [...keys],
+                  )
                 }
               >
-                {selection.length === keys.length ? "Clear all" : "Select all"}
+                {available.length > 0 &&
+                available.every((k) => selection.includes(k))
+                  ? "Clear all"
+                  : "Select all"}
               </button>
             </div>
             <div id="utilities">
               {([...keys, "pse"] as const).map((key) => {
                 const { color, name, url } = utilities[key];
-                const enabled = key !== "pse" && selection.includes(key);
+                const reporting = key !== "pse" && available.includes(key);
+                const enabled =
+                  key !== "pse" && reporting && selection.includes(key);
                 return (
                   <div className="utility" key={key}>
                     <label>
                       <input
                         type="checkbox"
                         checked={enabled}
-                        disabled={key === "pse"}
+                        disabled={!reporting}
                         onChange={() => {
                           if (key !== "pse")
                             change(
@@ -321,6 +364,10 @@ function App() {
                     </label>
                     {key === "pse" ? (
                       <small>Map only</small>
+                    ) : !reporting ? (
+                      <small>
+                        {waiting ? "Checking" : stale ? "Stale" : "Unavailable"}
+                      </small>
                     ) : (
                       <strong>
                         {fmt(
@@ -343,6 +390,7 @@ function App() {
             </div>
           </section>
           <AreaList
+            empty={empty}
             areas={areas}
             locate={(a) => {
               show(false);
@@ -350,20 +398,37 @@ function App() {
             }}
           />
         </aside>
-        <OutageMap areas={areas} focus={focus} reset={reset} />
+        <OutageMap areas={areas} focus={focus} reset={reset} label={label} />
+        {!available.length && (
+          <div className="no-feed" role="status">
+            {empty}{" "}
+            {!archive && !waiting && <a href="?view=archive">View archive</a>}
+          </div>
+        )}
         <button id="mobile" className="floating" onClick={() => show(!panel)}>
           {panel ? "Show map" : "Overview"}
         </button>
       </main>
       <dialog
+        className={details === "analytics" ? "analytics" : ""}
         ref={dialog}
         aria-label={details}
         onClick={(e) => {
           if (e.target === dialog.current) dialog.current.close();
         }}
       >
-        <div id="detail">
-          {details === "analytics" ? <Analytics rows={rows} /> : <Coverage />}
+        <div key={details} id="detail">
+          {details === "analytics" ? (
+            <Analytics
+              rows={rows}
+              checked={snapshot.checked}
+              label={label}
+              empty={empty}
+              included={available.filter((k) => selection.includes(k))}
+            />
+          ) : (
+            <Coverage snapshot={snapshot} available={available} />
+          )}
         </div>
         <button
           id="close"
