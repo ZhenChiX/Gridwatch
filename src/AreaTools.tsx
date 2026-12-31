@@ -1,3 +1,10 @@
+import { SourceInfo } from "./SourceInfo";
+import {
+  comparisonNote,
+  districtNote,
+  windNote,
+  metricNote,
+} from "./sourceNotes";
 import { useState } from "react";
 import { ArrowUpRight, MapPin, Download } from "lucide-react";
 import {
@@ -109,6 +116,9 @@ export function Study({
         {frames.length > 1
           ? repeats + " places seen more than once"
           : "Waiting for another comparable check"}
+        <SourceInfo
+          note={comparisonNote(first.checked, last.checked, archive)}
+        />
         {gaps && <b> · Gap over 30 min</b>}
       </div>
       <div className="filters">
@@ -192,7 +202,10 @@ export function Study({
             </div>
             <small>Peak at {stamp(p.peakTime)}</small>
             <dl>
-              <dt>Wind at peak check</dt>
+              <dt>
+                Wind at peak check{" "}
+                <SourceInfo note={windNote(p.peakTime, p.wind)} />
+              </dt>
               <dd>
                 {p.wind ? (
                   <>
@@ -206,7 +219,10 @@ export function Study({
                   "No nearby reading"
                 )}
               </dd>
-              <dt>Seattle district context</dt>
+              <dt>
+                Seattle district context{" "}
+                <SourceInfo note={districtNote("both")} />
+              </dt>
               <dd>
                 {p.dist ? (
                   <>
@@ -358,6 +374,10 @@ export function Districts() {
         </div>
       </div>
       <p>
+        <SourceInfo
+          note={districtNote(metric === "pct" ? "overhead" : "canopy")}
+          text="Source & method"
+        />{" "}
         Darker shading indicates higher rank among seven districts. The line
         layer combines wires into segments and only shows underground lines
         within rights of way. Segments crossing a boundary count in both
@@ -369,7 +389,7 @@ export function Districts() {
         measures asset age, condition or failure probability.
       </p>
       <p>
-        Seattle City Light · {lineDate.slice(0, 10)} UTC · {notice}
+        Seattle City Light · {stamp(Date.parse(lineDate))} · {notice}
         <br />
         Seattle / University of Vermont · {methodology} ·{" "}
         <a
@@ -439,6 +459,7 @@ export function Review({
         </button>
       </div>
       <div className="studytime">
+        <SourceInfo note={metricNote("review", checked, archive)} />{" "}
         {rows.length ? (
           <>
             {areas.length} places · {fmt(sum(matches).reports)} reports ·{" "}

@@ -4,6 +4,21 @@
 
 **[Infrastructure](INFRASTRUCTURE.md)** has its own update rules. The browser requests public ArcGIS features on demand. Reload requests the active layers again. The retrieval time is separate from the publisher’s last edit and the outage collector. Historical district measures are fixed.
 
+## Source panels
+
+The **ⓘ** buttons explain each measure, its units, publisher, processing steps, limits and links. Hover or focus for a summary. Click, tap or press Enter for details. Escape dismisses the tooltip or closes the active panel. Closing a source opened inside Analytics keeps the current study tab and filters intact.
+
+| Label | Meaning |
+| --- | --- |
+| Last collection / Archive capture | The grouped observation used for the outage map. An old timestamp can remain visible when totals have expired. |
+| Latest incident edit / Layer edit | The most recent returned update for Seattle or Snohomish, or Tacoma's archived layer edit. Live Tacoma supplies no edit date to Gridwatch. An incident date cannot verify a feed’s freshness. |
+| Map retrieval | When the browser received and validated a feature response for the current extent or city layer. A disabled, incomplete or failed layer has no retrieval time for that view. |
+| Publisher data edit | Opening an infrastructure source panel requests ArcGIS layer metadata on demand. Gridwatch reads only `editingInfo.dataLastEditDate`. It applies to the whole layer. Metadata unavailable, invalid or more than five minutes ahead of the browser clock displays as unavailable. A schema change or map download cannot supply this date. |
+| Station observation / Peak check | The time the weather station observed conditions and the collection when the selected place had its peak estimate. These can differ by up to 90 minutes. |
+| Historical context | The district comparison reports the 2016 boundary vintage, the 2016 and 2021 canopy surveys and the separate grouped line count time. These inputs stay fixed when live reports change. |
+
+Times in the source panels use Pacific time, including daylight saving changes. Source metadata can update after a map request. Use **Reload** in the layer drawer to request fresh features. Opening a source panel does not refresh map data, trigger the outage collector or record a new outage observation.
+
 ## What does the time mean?
 
 - **Checked** is when the collector finished reading the utility maps. Every viewer sees the same collection time for a given file. Times on the website are Pacific time.

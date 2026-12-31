@@ -34,6 +34,19 @@ try {
   const stats = () => page.locator(".stats strong").allTextContents();
   assert.deepEqual(await stats(), ["1,638", "453"]);
   await page.screenshot({ path: "artifacts/desktop.png" });
+  const source = page.locator(".sourcePanel[open]");
+  const seattle = page.locator(".utility .sourceButton").first();
+  await seattle.hover();
+  await page
+    .getByRole("tooltip")
+    .filter({ hasText: /people count/ })
+    .waitFor();
+  await page.keyboard.press("Escape");
+  assert.equal(await page.getByRole("tooltip").count(), 0);
+  await seattle.click();
+  await source.getByText("Archive capture").waitFor();
+  await source.getByText(/NUM_PEOPLE/).waitFor();
+  await page.keyboard.press("Escape");
   await page.locator(".bubble").first().click();
   await page.getByRole("button", { name: "Reset map" }).click();
   await page.getByText("Clear all").click();
@@ -41,6 +54,14 @@ try {
   await page.getByLabel("Seattle City Light", { exact: true }).check();
   assert.deepEqual(await stats(), ["1,286", "358"]);
   await page.getByText("Analytics", { exact: true }).click();
+  const metric = page.locator(".metrics .sourceButton").last();
+  await page.keyboard.press("Tab");
+  await metric.focus();
+  await page.getByRole("tooltip").waitFor();
+  await page.keyboard.press("Enter");
+  await source.getByText("Nearby places").waitFor();
+  await page.keyboard.press("Escape");
+  assert.ok(await page.locator(".analytics[open]").isVisible());
   const filePromise = page.waitForEvent("download");
   await page.getByText("Export selected data").click();
   const file = await filePromise;
@@ -158,10 +179,22 @@ try {
     .waitFor();
   assert.deepEqual(await stats(), ["—", "—"]);
   assert.equal(await page.locator(".bubble").count(), 0);
+  await seattle.click();
+  await source.getByText("Stale", { exact: true }).waitFor();
+  await page.keyboard.press("Escape");
   // Keep ArcGIS regressions deterministic even on a quiet day or during maintenance.
   let broken = true;
   await page.route("https://services.arcgis.com/**", async (route) => {
     const { pathname, searchParams } = new URL(route.request().url());
+    if (searchParams.get("f") === "json") {
+      return route.fulfill({
+        json: {
+          editingInfo: pathname.includes("SCL_Light_Poles")
+            ? { dataLastEditDate: Date.UTC(2024, 4, 5, 17, 30) }
+            : { lastEditDate: now },
+        },
+      });
+    }
     const features = [];
     const json = { type: "FeatureCollection", features };
     if (pathname.includes("SCL_Light_Poles")) {
@@ -183,6 +216,14 @@ try {
   await page.keyboard.press("Escape");
   await page.getByText(/Too many features/).waitFor();
   assert.equal(await page.locator('[data-layer="lines"] b').count(), 0);
+  await page.locator('[data-layer="poles"] .sourceButton').click();
+  await source.getByText(/May 5, 2024, 10:30 AM PT/).waitFor();
+  await source.getByText("Map retrieval").waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator('[data-layer="lines"] .sourceButton').click();
+  await source.getByText("Response withheld").waitFor();
+  await source.getByText("Unavailable").waitFor();
+  await page.keyboard.press("Escape");
   broken = false;
   await press("Retry");
   await page.locator('[data-layer="structures"] b').waitFor();
@@ -218,6 +259,10 @@ try {
       .getAttribute("aria-pressed"),
     "false",
   );
+  await page.locator('[data-layer="poles"] .sourceButton').click();
+  await source.getByText("Publisher data edit").waitFor();
+  assert.ok(await source.evaluate((el) => el.scrollWidth <= el.clientWidth));
+  await press("Close source details");
   await press("Close layers");
   await page.locator("nav a").click();
   await page.locator("nav .infraLink").waitFor();

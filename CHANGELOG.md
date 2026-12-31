@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.4.1 · 2026-12-31
+
+- Added hover and keyboard summaries plus accessible source panels to outage, infrastructure and analysis views. Each panel provides data links, processing steps, dates and interpretation limits.
+- Separated ArcGIS publisher edits, browser retrievals, utility collection times, weather observations and study dates. Standardized the district line count display on Pacific time.
+- Added regression checks for missing publisher metadata, archive and stale feeds, keyboard navigation, nested dialogs and phone layouts.
+
 ## 0.4.0 · 2026-12-31
 
 - Added the Seattle City Light infrastructure map with six public ArcGIS layers, category filters, neighborhood navigation and per-layer retrieval times.

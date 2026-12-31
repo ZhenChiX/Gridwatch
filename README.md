@@ -8,6 +8,10 @@ Explore reported outages around Puget Sound. Select utilities, compare nearby pl
 
 [Utility research and methods](docs/RESEARCH.md) · [Technology and architecture](docs/TECH_STACK.md) · [Data sources and limitations](docs/DATA.md) · [Milestones](docs/ROADMAP.md) · [Release notes](CHANGELOG.md)
 
+## Where does a number come from?
+
+Hover over an **ⓘ** or focus it with Tab for a short explanation. Click, tap or press Enter to open **Source & method**. Try [Distribution lines](https://zhenchix.github.io/Gridwatch/?map=infrastructure) for a layer retrieval time and the publisher’s last data edit, or [Seattle City Light in the archive](https://zhenchix.github.io/Gridwatch/?view=archive) for a collection time and incident edit. On phones, open **Layers & counts** or **Overview** first. [Timestamp definitions](docs/UPDATES.md#source-panels)
+
 ## Explore v0.4
 
 Open the **[Seattle infrastructure map](https://zhenchix.github.io/Gridwatch/?map=infrastructure)**. Filter overhead and underground line segments, poles and underground structures, then add streetlight repair tickets. Switch to **[City overview](https://zhenchix.github.io/Gridwatch/?map=infrastructure&scale=city)** for project footprints, service limits and district comparisons. Infrastructure layers come directly from ArcGIS when requested, independently of outage updates.

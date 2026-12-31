@@ -1,3 +1,5 @@
+import { SourceInfo } from "./SourceInfo";
+import { districtNote, layerNote } from "./sourceNotes";
 import { useEffect, useState, useRef, useMemo } from "react";
 import L from "leaflet";
 import {
@@ -33,7 +35,6 @@ import {
   type Source,
 } from "./layerCatalog";
 import { ToolsDialog } from "./ToolsDialog";
-import "./infrastructure.css";
 
 type Loaded = {
   status: "loading" | "error" | "dense" | "ready";
@@ -103,7 +104,7 @@ function areaLayer(map: L.Map, theme: Theme) {
           " underground</p><p>" +
           d.after.toFixed(1) +
           "% canopy in 2021</p><small>Line counts from " +
-          lineDate.slice(0, 10) +
+          stamp(Date.parse(lineDate)) +
           ". Segments can cross districts.</small></div>",
       )
       .addTo(group);
@@ -187,6 +188,15 @@ function overlay(id: Source, map: L.Map, loaded: Loaded, hidden: string[]) {
     },
     onEachFeature: (f, l) => {
       if (id === "boundary") return;
+      if (window.matchMedia("(hover: hover)").matches) {
+        l.bindTooltip(
+          catalog[id].name +
+            " · " +
+            styleKey(id, featureKey(id, f.properties)).name,
+          { sticky: true },
+        );
+        l.on("click", () => l.closeTooltip());
+      }
       l.on("click", (event: L.LeafletMouseEvent) => {
         L.DomEvent.stopPropagation(event);
         L.popup({
@@ -288,6 +298,19 @@ function LayerRow({
             {hidden.length ? " / " + fmt(loaded.data!.features.length) : ""}
           </b>
         )}
+        <SourceInfo
+          note={layerNote(
+            id,
+            !on
+              ? "Layer off"
+              : loaded.status === "dense"
+                ? "Response withheld"
+                : loaded.status === "loading"
+                  ? "Loading…"
+                  : "Unavailable",
+            ready ? loaded.time : undefined,
+          )}
+        />
         <a
           aria-label={d.name + " in ArcGIS"}
           title="Open ArcGIS item"
@@ -534,25 +557,30 @@ export default function Infrastructure() {
           </div>
           <p className="layerHelp">
             {detail
-              ? "Counts cover the map window. Select a symbol below to filter its category."
+              ? "Counts cover the map window. Select a symbol to filter or an info icon for sources and dates."
               : "Districts use 2016 boundaries. Select a district on the map to see both measures."}
           </p>
           {!detail && (
             <div className="infraRow">
-              <label className="themeSelect">
-                District shading
-                <select
-                  value={theme}
-                  onChange={(e) => {
-                    map?.closePopup();
-                    setTheme(e.target.value as Theme);
-                  }}
-                >
-                  <option value="overhead">Overhead share</option>
-                  <option value="canopy">Tree canopy</option>
-                  <option value="none">None</option>
-                </select>
-              </label>
+              <div className="sourceRow">
+                <label className="themeSelect">
+                  District shading
+                  <select
+                    value={theme}
+                    onChange={(e) => {
+                      map?.closePopup();
+                      setTheme(e.target.value as Theme);
+                    }}
+                  >
+                    <option value="overhead">Overhead share</option>
+                    <option value="canopy">Tree canopy</option>
+                    <option value="none">None</option>
+                  </select>
+                </label>
+                <SourceInfo
+                  note={districtNote(theme === "none" ? "both" : theme)}
+                />
+              </div>
               {theme !== "none" && (
                 <>
                   <div className="shades">

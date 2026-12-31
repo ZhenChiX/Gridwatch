@@ -1,3 +1,5 @@
+import { SourceInfo } from "./SourceInfo";
+import { metricNote, territories, basemap } from "./sourceNotes";
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import {
@@ -109,8 +111,15 @@ type Props = {
   focus: Area | null;
   reset: number;
   label: string;
+  checked: number;
 };
-export default function OutageMap({ areas, focus, reset, label }: Props) {
+export default function OutageMap({
+  areas,
+  focus,
+  reset,
+  label,
+  checked,
+}: Props) {
   const node = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const ref = useRef<L.Map | null>(null);
@@ -156,10 +165,12 @@ export default function OutageMap({ areas, focus, reset, label }: Props) {
       })
       .addTo(map);
     const close = (e: MouseEvent) => {
-      if (!(e.target as Element).closest("#toolbar,#options")) open(null);
+      if (!(e.target as Element).closest("#toolbar,#options,.sourcePanel"))
+        open(null);
     };
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") open(null);
+      if (e.key === "Escape" && !document.querySelector(".sourcePanel[open]"))
+        open(null);
       if (
         e.key === "/" &&
         document.activeElement !== input.current &&
@@ -321,22 +332,28 @@ export default function OutageMap({ areas, focus, reset, label }: Props) {
           >
             City Light infrastructure ↗
           </a>
-          <label>
-            <input
-              type="checkbox"
-              checked={showTerritories}
-              onChange={() => toggle(!showTerritories)}
-            />
-            Utility territories (archived)
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              checked={dark}
-              onChange={() => setDark(!dark)}
-            />
-            Dark basemap
-          </label>
+          <div className="sourceRow">
+            <label>
+              <input
+                type="checkbox"
+                checked={showTerritories}
+                onChange={() => toggle(!showTerritories)}
+              />
+              Utility territories (archived)
+            </label>
+            <SourceInfo note={territories} />
+          </div>
+          <div className="sourceRow">
+            <label>
+              <input
+                type="checkbox"
+                checked={dark}
+                onChange={() => setDark(!dark)}
+              />
+              Dark basemap
+            </label>
+            <SourceInfo note={basemap} />
+          </div>
         </div>
       )}
       <div className="tools">
@@ -359,7 +376,8 @@ export default function OutageMap({ areas, focus, reset, label }: Props) {
         </div>
       </div>
       <div id="legend" className="floating">
-        <strong>Customers affected</strong>
+        <strong>Customers affected</strong>{" "}
+        <SourceInfo note={metricNote("affected", checked, archive)} />
         <div>
           {["1–9", "10–99", "100–499", "500+"].map((s, i) => (
             <span key={s}>

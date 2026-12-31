@@ -1,3 +1,5 @@
+import { SourceInfo } from "./SourceInfo";
+import { metricNote } from "./sourceNotes";
 import { useState } from "react";
 import { Download } from "lucide-react";
 import {
@@ -119,13 +121,18 @@ export default function Analytics({
       ) : (
         <>
           <div className="metrics">
-            {[
-              ["Est. affected", total.affected],
-              ["Outage reports", total.reports],
-              ["Nearby places", areas.length],
-            ].map(([name, n]) => (
+            {(
+              [
+                ["Est. affected", total.affected, "affected"],
+                ["Outage reports", total.reports, "reports"],
+                ["Nearby places", areas.length, "places"],
+              ] as const
+            ).map(([name, n, key]) => (
               <div key={name}>
-                <span>{name}</span>
+                <span>
+                  {name}
+                  <SourceInfo note={metricNote(key, checked, archive)} />
+                </span>
                 <strong>{included.length ? fmt(Number(n)) : "—"}</strong>
               </div>
             ))}

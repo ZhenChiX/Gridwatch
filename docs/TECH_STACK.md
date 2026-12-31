@@ -1,4 +1,4 @@
-# Technology and architecture · v0.4.0
+# Technology and architecture · v0.4.1
 
 ## Decisions
 
@@ -44,6 +44,7 @@ The basemap requires an internet connection and sends tile requests for the visi
 
 | File | Responsibility |
 | --- | --- |
+| `src/SourceInfo.tsx`, `src/sourceNotes.ts` | Shared hover and keyboard summaries, source panels and on-demand publisher metadata. See [time definitions](UPDATES.md#source-panels). |
 | `src/Infrastructure.tsx`, `src/layerCatalog.ts` | Scale switching, bounded ArcGIS reads, validation, legends, feature pop-ups and district shading |
 | `src/ToolsDialog.tsx`, `src/reviewLab.ts` | ArcGIS handoff, synthetic correction exercise and audit export |
 | `src/main.tsx` | Selection, sidebar, source notes and navigation |

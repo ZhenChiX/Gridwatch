@@ -1,3 +1,5 @@
+import { SourceInfo } from "./SourceInfo";
+import { metricNote, utilityNote } from "./sourceNotes";
 import "@fontsource-variable/inter/index.css";
 import "leaflet/dist/leaflet.css";
 import "./style.css";
@@ -36,11 +38,31 @@ import { archive, useReports } from "./useReports";
 import OutageMap from "./OutageMap";
 
 import Analytics from "./Analytics";
-import Infrastructure from "./Infrastructure";
+import "./infrastructure.css";
+import { lazy, Suspense } from "react";
+const Infrastructure = lazy(() => import("./Infrastructure"));
+function feedStatus(
+  key: keyof typeof utilities,
+  available: Key[],
+  status: string,
+) {
+  if (key === "pse") return "Link only";
+  if (available.includes(key))
+    return status === "Cached"
+      ? "Cached"
+      : status === "Archive"
+        ? "Archived"
+        : "Reporting";
+  return status === "Stale" || status === "Checking feeds…"
+    ? status
+    : "Unavailable";
+}
 function Coverage({
+  status,
   snapshot,
   available,
 }: {
+  status: string;
   snapshot: Snapshot;
   available: Key[];
 }) {
@@ -54,16 +76,28 @@ function Coverage({
           " Updates are scheduled every 15 minutes. GitHub may delay a run. The map checks for changes every five minutes while visible."}{" "}
         Check the utility maps for current conditions and outage reporting.
       </p>
+      <p>
+        Hover over an info icon for a summary. Select it for the source,
+        processing steps and dates.
+      </p>
       {([...keys, "pse"] as const).map((key) => (
         <div className="source" key={key}>
           <a href={utilities[key].url} target="_blank" rel="noopener">
             {utilities[key].name} ↗
           </a>
+          <SourceInfo
+            note={utilityNote(
+              key,
+              snapshot,
+              archive,
+              feedStatus(key, available, status),
+            )}
+          />
           <small>
             {key === "pse"
               ? "Link only"
               : !available.includes(key)
-                ? "Unavailable"
+                ? feedStatus(key, available, status)
                 : snapshot.sources[key]
                   ? "Edited " + stamp(snapshot.sources[key])
                   : "Checked " + stamp(snapshot.checked)}
@@ -129,7 +163,9 @@ function AreaList({
   areas,
   locate,
   empty,
+  checked,
 }: {
+  checked: number;
   empty: string;
   areas: Area[];
   locate: (a: Area) => void;
@@ -142,7 +178,10 @@ function AreaList({
   return (
     <section id="list">
       <div className="sectionTitle">
-        <h2>Nearby places</h2>
+        <h2>
+          Nearby places{" "}
+          <SourceInfo note={metricNote("places", checked, archive)} />
+        </h2>
         <button className="sort" onClick={() => sort(!byCount)}>
           <ArrowDownWideNarrow />
           {byCount ? "Most reports" : "Most affected"}
@@ -305,14 +344,20 @@ function App() {
               <div>
                 <span>
                   <Users />
-                  Customers affected
+                  Customers affected{" "}
+                  <SourceInfo
+                    note={metricNote("affected", snapshot.checked, archive)}
+                  />
                 </span>
                 <strong>{hasData ? fmt(total.affected) : "—"}</strong>
               </div>
               <div>
                 <span>
                   <Zap />
-                  Reports
+                  Reports{" "}
+                  <SourceInfo
+                    note={metricNote("reports", snapshot.checked, archive)}
+                  />
                 </span>
                 <strong>{hasData ? fmt(total.reports) : "—"}</strong>
               </div>
@@ -412,6 +457,14 @@ function App() {
                         )}
                       </strong>
                     )}
+                    <SourceInfo
+                      note={utilityNote(
+                        key,
+                        snapshot,
+                        archive,
+                        feedStatus(key, available, status),
+                      )}
+                    />
                     <a
                       href={url}
                       target="_blank"
@@ -426,6 +479,7 @@ function App() {
             </div>
           </section>
           <AreaList
+            checked={snapshot.checked}
             empty={empty}
             areas={areas}
             locate={(a) => {
@@ -434,7 +488,13 @@ function App() {
             }}
           />
         </aside>
-        <OutageMap areas={areas} focus={focus} reset={reset} label={label} />
+        <OutageMap
+          checked={snapshot.checked}
+          areas={areas}
+          focus={focus}
+          reset={reset}
+          label={label}
+        />
         {!available.length && (
           <div className="no-feed" role="status">
             {empty}{" "}
@@ -470,7 +530,11 @@ function App() {
               included={available.filter((k) => selection.includes(k))}
             />
           ) : (
-            <Coverage snapshot={snapshot} available={available} />
+            <Coverage
+              status={status}
+              snapshot={snapshot}
+              available={available}
+            />
           )}
         </div>
         <button
@@ -486,7 +550,15 @@ function App() {
 }
 createRoot(document.getElementById("root")!).render(
   new URLSearchParams(location.search).get("map") === "infrastructure" ? (
-    <Infrastructure />
+    <Suspense
+      fallback={
+        <p role="status" className="muted">
+          Loading infrastructure…
+        </p>
+      }
+    >
+      <Infrastructure />
+    </Suspense>
   ) : (
     <App />
   ),

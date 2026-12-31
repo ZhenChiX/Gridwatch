@@ -1,0 +1,246 @@
+button.sourceButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: #567299;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  vertical-align: middle;
+}
+button.sourceButton.withText {
+  gap: 5px;
+  width: auto;
+  border-radius: 5px;
+  color: #2055c2;
+  font-size: 12px;
+  font-weight: 590;
+  padding: 2px 4px;
+}
+button.sourceButton svg.lucide {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+button.sourceButton:hover,
+button.sourceButton:focus-visible {
+  background: #e9f1ff;
+  color: #1548c0;
+}
+button.sourceButton:focus-visible {
+  outline: 2px solid #235beb;
+  outline-offset: 1px;
+}
+.sourceTip {
+  position: fixed;
+  z-index: 9999;
+  width: min(254px, calc(100vw - 16px));
+  background: #142946;
+  border-radius: 10px;
+  box-shadow: 0 5px 20px #07193433;
+  padding: 11px 14px;
+  color: #fff;
+  font-size: 12.5px;
+  line-height: 1.5;
+  font-weight: 450;
+  letter-spacing: normal;
+  text-align: left;
+}
+.sourceTip span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 560;
+  font-size: 11.5px;
+  margin-top: 5px;
+  color: #b0ceff;
+}
+.sourceTip span svg.lucide,
+.sourcePanel .references svg.lucide {
+  height: 14px;
+  width: 14px;
+}
+.sourcePanel {
+  width: min(488px, 94vw);
+  max-height: 88dvh;
+  overscroll-behavior: contain;
+}
+.sourcePanel article {
+  padding: 0 25px 25px;
+  background: white;
+}
+.sourceHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  background: white;
+  padding: 15px 0 7px;
+  color: #2256c7;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  font-weight: 700;
+  font-size: 11px;
+}
+.sourceHeading button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #334b67;
+  background: #f0f4f9;
+}
+.sourceHeading button:hover {
+  background: #dbe9ff;
+}
+.sourceHeading button svg {
+  width: 18px;
+}
+.sourcePanel h1 {
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.55px;
+}
+.sourcePanel .publisher {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #516581;
+  margin: 6px 0 15px;
+}
+.sourcePanel dl {
+  border: 1px solid #dce6f5;
+  padding: 5px 13px;
+  border-radius: 10px;
+  background: #f4f8ff;
+  margin: 0;
+}
+.sourcePanel dl > div {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.sourcePanel dl > div + div {
+  border-top: 1px solid #dce6f5;
+}
+.sourcePanel dt {
+  color: #476184;
+}
+.sourcePanel dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+  max-width: 62%;
+}
+.sourcePanel h2 {
+  font-size: 14px;
+  letter-spacing: -0.1px;
+  margin: 20px 0 9px;
+}
+.sourcePanel ol {
+  padding-left: 19px;
+  margin: 0;
+}
+.sourcePanel li,
+.sourcePanel .limitations {
+  font-size: 13px;
+  color: #374c68;
+  line-height: 1.55;
+}
+.sourcePanel li {
+  padding-left: 3px;
+  margin-bottom: 8px;
+}
+.sourcePanel li::marker {
+  font-weight: 650;
+  color: #235beb;
+}
+.sourcePanel .limitations {
+  background: #f5f6f8;
+  border-left: 3px solid #acbbcd;
+  padding: 10px 12px;
+  margin: 14px 0;
+  border-radius: 0 6px 6px 0;
+}
+.references {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.references a {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  min-height: 30px;
+}
+.references a:hover {
+  text-decoration: underline;
+}
+.sourceRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sourceRow label {
+  flex: 1;
+}
+.source .sourceButton {
+  margin-left: auto;
+}
+.utility {
+  gap: 7px;
+}
+#summary .stats span {
+  gap: 4px;
+}
+#summary .stats div + div {
+  padding-left: 15px;
+}
+.metrics .sourceButton {
+  margin-left: 3px;
+}
+.metrics > div > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.geo .sourceButton svg.lucide {
+  height: 15px;
+}
+@media (max-width: 540px) {
+  .sourcePanel article {
+    padding: 0 17px 20px;
+  }
+  .sourcePanel .references a {
+    min-height: 36px;
+  }
+  .sourceHeading {
+    padding-top: 10px;
+  }
+  .utility {
+    gap: 5px;
+  }
+  .utility label {
+    gap: 7px;
+    font-size: 12.5px;
+  }
+  .infraRowHead {
+    gap: 4px;
+  }
+  #summary .stats span {
+    font-size: 11.5px;
+  }
+  .metrics > div > span {
+    min-height: 30px;
+  }
+  .metrics .sourceButton {
+    margin-left: 0;
+  }
+}
