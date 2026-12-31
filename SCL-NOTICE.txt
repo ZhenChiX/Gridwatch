@@ -10,3 +10,14 @@ South (From Denny Way to southern border of the SCL Service Territory)
 Residential - http://www.seattle.gov/light/electricservice/docs/ESR_Service_Areas_w_Streets_South_End_Res_Arterials.pdf
 Commercial - http://www.seattle.gov/light/electricservice/docs/ESR_Service_Areas_w_Streets_South_End_Comm.pdf
 Always remember, if you plan to do any digging you need to contact Call Before You Dig or dial 811 a couple days in advance. This can help you avoid injury, expense, embarrassment and a very inconvenient day without critical services.
+
+Community projects
+©2025, THE CITY OF SEATTLE. All rights reserved. Produced by Seattle City Light Enterprise GIS Mapping.
+SCL_GIS_Analysis@seattle.gov
+The Seattle City Light disclaimer above applies to this layer as well.
+
+Service area and streetlight repair status
+The City of Seattle makes no representation or warranty as to its accuracy, and in particular, its accuracy as to labeling, dimensions, contours, property boundaries, or placement or location of any map feature thereof.
+
+Historical canopy districts
+City of Seattle and University of Vermont Spatial Analysis Laboratory. For general mapping only. See https://www.arcgis.com/home/item.html?id=a3601075d98f431dae346c57342d1d39 for the full terms.
