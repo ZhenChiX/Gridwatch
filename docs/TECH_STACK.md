@@ -1,4 +1,4 @@
-# Technology and architecture · v0.2.0
+# Technology and architecture · v0.3.0
 
 ## Decisions
 
@@ -18,7 +18,8 @@ Gridwatch consumes data originally published through ArcGIS REST and vector tile
 ```mermaid
 flowchart LR
   U[Three utility sources] --> J[GitHub Actions collector]
-  J --> L[Latest grouped JSON]
+  W[NOAA station observations] --> J
+  J --> L[Latest grouped JSON and recent checks]
   L --> C
   A[Local normalized capture] -->|optional offline aggregation| B[Grouped snapshot]
   B --> C[Validate and filter in React]
@@ -27,6 +28,9 @@ flowchart LR
   C --> F[CSV export]
   G[Territory GeoJSON] -->|on demand| D
   H[Esri tiles] --> D
+  I[Historical canopy and line summaries] --> S[Area study and districts]
+  C --> S
+  C --> R[Review flags and GeoJSON]
 ```
 
 The browser validates each current file or the bundled example. It merges selected rows by place for the sidebar, groups close screen points for display and always calculates totals from the underlying selected rows. Markers are anchored at the most affected place in each group. A grouped marker can move when the user filters utilities. The Analytics dialog retains the utility and cause dimensions for export.
@@ -48,6 +52,14 @@ The basemap requires an internet connection and sends tile requests for the visi
 | `public/territories.geojson` | Archived Washington service territory outlines |
 | `scripts/snapshot.js` | Optional adapter for a local normalized capture |
 | `tests/model.test.js`, `tests/live.test.js`, `scripts/browser.js` | Offline regression checks and browser smoke test |
+
+## Moving from files to a service
+
+- `src/history.ts` normalizes the file and fixed examples to an ordered list of observations. An observation contains a UTC millisecond timestamp, reporting utility keys, rows and optional station readings represented by a possibly empty array. The current file adds optional wind and a flat history of up to 95 older collections. The current collection stays at the root for v0.2 compatibility. Git keeps prior public commits even after observations leave the rolling window.
+- `src/weather.ts` validates station identifiers, coordinates, speeds and times. A missing weather response cannot suppress good outage data. Fixed sample weather was backfilled by observation time and may have arrived after the original collection.
+- `src/study.ts` consumes observations without network or storage dependencies. It applies coverage and cause rules, joins label points to historical districts and creates GIS review exports. `src/AreaTools.tsx` renders these results. `tests/study.test.js` covers comparison, weather, spatial matching, retention and export.
+- A future adapter can replace the file fetch in `src/useReports.ts` with a versioned API, validate the response and pass the same observation list to the views. Preserve ordering, UTC units, the unavailable versus zero distinction, place index version and layer dates. Never mix archived and live observations.
+- Static layers are rebuilt by `scripts/canopy.js` and `scripts/district-lines.js`. See the [method and Seattle notice](RESEARCH.md#computation-and-limits) before redistributing. The mini-map displays projected district rings in SVG with the same selection available through buttons.
 
 ## Hosting
 

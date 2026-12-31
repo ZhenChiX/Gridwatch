@@ -1,5 +1,9 @@
 # Snapshot and GIS methodology
 
+## Area study and GIS outputs
+
+See the [source audit and measurement guide](RESEARCH.md) for the independent Seattle / UVM canopy layer, grouped City Light line counts, NOAA weather and the two dated archive observations. The original capture figures below apply to the December 23 map. The review export represents one GeoJSON feature per matching place label in WGS 84, with the observation time, source names, cause labels, counts, historical district and canopy where available, and review flag. An unmatched district is null. [City Light notice](../public/SCL-NOTICE.txt).
+
 ## Latest observations
 
 Read the [update guide](UPDATES.md) for timing, failures and the live file. Live collection uses the three provider sources below. The 45-minute freshness rule applies to **collection time**. An incident's edit date alone is insufficient to determine whether power has been restored. The snapshot validator and original figures below describe the fixed example only.

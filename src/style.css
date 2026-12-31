@@ -1022,3 +1022,346 @@ dialog::backdrop {
     font-size: 12px;
   }
 }
+.analytics {
+  width: min(930px, 96vw);
+}
+.studytabs,
+.filters,
+.profilehead,
+.valuepair,
+.reviewrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.studytabs {
+  border-bottom: 1px solid var(--line);
+  gap: 24px;
+  margin: 12px 0 15px;
+}
+.studytabs button {
+  border-bottom: 3px solid transparent;
+  color: #526782;
+  padding: 11px 1px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.studytabs [aria-pressed="true"] {
+  color: var(--blue);
+  border-color: var(--blue);
+  font-weight: 650;
+}
+.filters {
+  margin: 14px 0;
+  flex-wrap: wrap;
+}
+.filters input,
+.filters select,
+.reviewrow select {
+  border: 1px solid #d5dfea;
+  background: white;
+  font: inherit;
+  font-size: 13px;
+  color: #304664;
+  border-radius: 8px;
+  padding: 10px;
+  min-width: 0;
+}
+.filters input {
+  flex: 1;
+  min-width: 120px;
+}
+.filters .export {
+  font-size: 13px;
+}
+.studytime {
+  border-radius: 9px;
+  background: #eff5ff;
+  color: #365077;
+  padding: 12px 15px;
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 10px 0;
+}
+.studytime b {
+  color: #945000;
+}
+.studygrid {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.ranked,
+.profile {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: auto;
+  max-height: 384px;
+  font-size: 13px;
+}
+.rank {
+  display: grid;
+  grid-template-columns: minmax(96px, 1fr) 53px 54px 50px;
+  gap: 6px;
+  padding: 12px;
+  text-align: right;
+  align-items: center;
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.rank span:first-child {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+div.rank {
+  position: sticky;
+  top: 0;
+  background: #f5f8fc;
+  color: #536987;
+  font-size: 12px;
+}
+.rank:hover,
+.districtlist button:hover {
+  background: #f5f8ff;
+}
+.rank[aria-pressed="true"],
+.districtlist [aria-pressed="true"] {
+  color: #104ccf;
+  background: #eaf1ff;
+  box-shadow: inset 3px 0 var(--blue);
+}
+.profile {
+  padding: 17px;
+  max-height: none;
+}
+.profilehead,
+.reviewrow {
+  justify-content: space-between;
+}
+.profilehead button,
+.reviewrow button {
+  color: var(--blue);
+  gap: 4px;
+}
+.analytics h3 {
+  font-size: 16px;
+  letter-spacing: -0.4px;
+  margin: 0;
+}
+.valuepair {
+  margin: 14px 0;
+  gap: 26px;
+}
+.valuepair span,
+.profile small,
+.reviewrow small,
+.geo small {
+  display: block;
+  color: #576b87;
+  line-height: 1.5;
+  font-size: 12px;
+}
+.valuepair strong {
+  display: block;
+  color: #182a46;
+  font-size: 21px;
+  font-weight: 670;
+}
+.mini {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 40px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #eef2f8 0 1px,
+    transparent 1px 13px
+  );
+  margin-bottom: 6px;
+}
+.mini span {
+  flex: 1;
+  border-radius: 2px;
+}
+.profile dl {
+  margin: 0;
+}
+.profile dt {
+  color: #576b87;
+  margin: 12px 0 3px;
+  font-size: 12px;
+}
+.profile dd {
+  margin: 0;
+  font-weight: 560;
+  line-height: 1.5;
+}
+.geo {
+  grid-template-columns: 0.85fr 1.15fr;
+  align-items: center;
+  margin-top: 12px;
+}
+.geo svg {
+  height: 370px;
+  width: 100%;
+  border-radius: 12px;
+  background: #f0f6fc;
+}
+.geo path {
+  cursor: pointer;
+}
+.districtlist button {
+  display: flex;
+  width: 100%;
+  gap: 12px;
+  padding: 11px;
+  font-size: 13px;
+  border-radius: 4px;
+}
+.districtlist h3 {
+  padding: 10px;
+}
+.districtlist button span {
+  flex: 1;
+  background: #e3eaf2;
+  border-radius: 5px;
+  height: 8px;
+  overflow: hidden;
+}
+.districtlist i {
+  display: block;
+  height: 100%;
+}
+.districtlist strong {
+  width: 49px;
+  text-align: right;
+}
+.reviewrow {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.reviewrow button {
+  font-weight: 620;
+  margin: 0 0 2px;
+}
+.reviewrow select {
+  max-width: 46%;
+}
+@media (max-width: 1120px) {
+  header {
+    gap: 22px;
+  }
+  nav {
+    gap: 16px;
+  }
+  nav button {
+    white-space: nowrap;
+  }
+  .right #checked {
+    max-width: 144px;
+  }
+}
+@media (max-width: 900px) {
+  nav button svg.lucide {
+    display: none;
+  }
+  header {
+    gap: 12px;
+  }
+}
+@media (max-width: 780px) {
+  .right #checked {
+    max-width: calc(100vw - 96px);
+  }
+  .studygrid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .studygrid .ranked {
+    max-height: 196px;
+  }
+  .rank {
+    grid-template-columns: 1fr 43px 43px 43px;
+    padding: 10px 7px;
+    font-size: 12px;
+    gap: 3px;
+  }
+  .studytabs {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .studytabs button {
+    font-size: 12px;
+  }
+  .geo svg {
+    height: 240px;
+  }
+  .analytics #detail {
+    padding: 17px 14px;
+  }
+  .analytics #close {
+    top: 12px;
+    right: 12px;
+  }
+  .filters {
+    gap: 6px;
+  }
+  .filters input {
+    flex: 1 0 100%;
+  }
+  .filters select {
+    flex: 1;
+    padding: 9px 4px;
+    font-size: 12px;
+  }
+  .reviewrow {
+    padding: 10px;
+  }
+  .reviewrow select {
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+  .studytime {
+    font-size: 12px;
+    padding: 9px 10px;
+  }
+  .profile {
+    padding: 12px;
+  }
+}
+@media (max-width: 420px) {
+  nav {
+    gap: 11px;
+  }
+  .brand {
+    font-size: 17px;
+    gap: 5px;
+  }
+  .brand img {
+    width: 24px;
+  }
+  header {
+    gap: 11px;
+  }
+  .right {
+    gap: 1px;
+  }
+}
+@media (max-width: 360px) {
+  .studytabs button,
+  nav button {
+    font-size: 11px;
+  }
+  .brand {
+    font-size: 15px;
+  }
+  header,
+  nav {
+    gap: 7px;
+  }
+  .brand img {
+    width: 21px;
+  }
+}

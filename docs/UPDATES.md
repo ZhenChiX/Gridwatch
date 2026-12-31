@@ -8,15 +8,15 @@
 - **Edited** in Data & coverage is the newest incident edit returned for Seattle or SnoPUD. A two-hour-old outage can still be present in a response collected moments ago. Tacoma displays the collection time.
 - **Cached** means this browser could not retrieve the next file. The site temporarily keeps a previously verified response and shows its original timestamp.
 - **Stale** means 45 minutes or more since collection, or an implausible future time. Current counts and map markers are withheld. Check the official utility links, or explicitly choose the archive.
-- **Archive** always shows the fixed December 23, 2026 example. It never refreshes or fills gaps in the current map.
+- **Archive** uses December 23, 2026 on the map and pairs it with a December 30 PT observation in Area study. It never refreshes or fills gaps in the current map.
 
 ## When will it change?
 
 | Stage | Timing | What it does |
 | --- | --- | --- |
 | Utility reporting | Set by each provider | A change can take time to appear in its map. |
-| GitHub Actions | Target minutes 07, 22, 37 and 52 each hour | One shared job reads the three sources, even if nobody is viewing the site. |
-| File distribution | GitHub can cache responses for several minutes | Only grouped counts and timestamps are distributed. |
+| GitHub Actions | Target minutes 07, 22, 37 and 52 each hour | One shared job reads the three utilities and regional METAR weather, even if nobody is viewing the site. |
+| File distribution | GitHub can cache responses for several minutes | One shared file contains aggregate observations, station wind readings and status. |
 | Browser | On opening, then about every 5 minutes while visible | Checks the shared file and resumes when returning to a tab if due. |
 | Expiry | Checked about every 30 seconds while visible | Removes outdated totals after the 45-minute threshold. |
 
@@ -26,12 +26,16 @@ Opening or refreshing the page cannot force an upstream update. A typical schedu
 
 Select **Partial coverage** or the timestamp for official links. An unavailable utility contributes no rows and is labeled unavailable. A successful empty response can display zero. A failed or missing SnoPUD tile layer is treated as unavailable. If all three requests fail, the job fails and the previous file ages out. PSE is link-only. Always check the official utility map for restoration and safety decisions.
 
-**Analytics** follows the selected utilities. Switch between estimated affected customers and report counts. Each bar uses its share of the selected total. Top nearby places shows up to seven entries. CSV export includes all selected groups. This is a single observation, so no historical trend or restoration rate is inferred.
+**Analytics → Overview** follows the selected utilities. Switch between estimated affected customers and report counts. Each bar uses its share of the selected total. Top nearby places shows up to seven entries. CSV export includes all selected groups. This is a single observation, so no historical trend or restoration rate is inferred.
+
+**Area study** uses up to 96 successful collections within the 24 hours ending at the latest check. Each point is a check, including checks with no change. Source failures can reduce the usable sample. The study flags gaps over 30 minutes and excludes historical observations lacking any of the currently selected reporting providers. The header shows the actual first and last times. A schedule is not evidence of uninterrupted coverage. Stale live data suppresses the comparison too.
+
+**Districts** uses fixed, independently dated layers. **GIS review** applies to the map observation. Export before switching tabs or when a new collection is due. Flags stay in memory and are cleared when the panel reopens or its input changes. See [methods](RESEARCH.md) for weather matching, the two archive observations, district context and review steps.
 
 ## Operations
 
 - Source lives on [main](https://github.com/ZhenChiX/Gridwatch/tree/main). The [workflow](../.github/workflows/refresh.yml) runs on a schedule, manual dispatch or changes to the specified collector files. Each run uses a read-only collection job and a separate publishing job.
-- The collector deduplicates incidents within each utility and groups by nearest place and cause. Data is processed in memory. Only aggregate rows, collection time, source status and latest available edit times go to [gridwatch-data](https://github.com/ZhenChiX/Gridwatch/tree/gridwatch-data). Git retains previous public summary commits. The site consumes only the latest one. There is no historical database.
+- The collector deduplicates incidents within each utility and groups by nearest place and cause. Data is processed in memory. Aggregate rows, timestamps, source status, station weather and a bounded history go to [gridwatch-data](https://github.com/ZhenChiX/Gridwatch/tree/gridwatch-data). Git retains previous public summary commits. The site consumes only the latest one. There is no historical database.
 - GitHub Pages serves the [gh-pages branch](https://github.com/ZhenChiX/Gridwatch/tree/gh-pages) root. Data updates do not rebuild the frontend. For UI changes run `npm ci`, `npm run check` and `npm run test:browser`. Publish the contents of `dist/` plus `.nojekyll` to that branch. Keep the source and data branches separate.
 - For a delayed feed, check the last successful run and latest file timestamp. If the source is unavailable, check the provider and schema before rerunning. Do not replace current reports with an archived sample. To stop polling, disable the workflow under Actions. Scheduled jobs in inactive public repositories may be disabled after 60 days.
-- To check the collector locally run `node scripts/collect.js`. Each upstream request has a 15-second timeout. There is no immediate retry loop. Error results are retried on the next scheduled run. For a persistent rate-limit response, pause collection and review provider requirements before resuming.
+- To check the collector locally run `node scripts/collect.js`. Utility requests time out after 15 seconds. Optional weather times out after 12 seconds. Pass a path to the previous latest.json as the first argument to build the rolling window. There is no immediate retry loop. Error results are retried on the next scheduled run. For a persistent rate-limit response, pause collection and review provider requirements before resuming.

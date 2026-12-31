@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/refresh.yml', 'scripts/collect.js', 'src/collector.ts']
+    paths: ['.github/workflows/refresh.yml', 'scripts/collect.js', 'src/collector.ts', 'src/history.ts', 'src/weather.ts']
 permissions:
   contents: read
 concurrency:
@@ -23,7 +23,12 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node scripts/collect.js > latest.json
+      - uses: actions/checkout@v6
+        with:
+          ref: gridwatch-data
+          path: previous
+          persist-credentials: false
+      - run: node scripts/collect.js previous/latest.json > latest.json
       - uses: actions/upload-artifact@v4
         with:
           name: grouped-counts

@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.3.0 · 2026-12-31
+
+- Added an area comparison with coverage checks, time gaps, reported causes and nearby NOAA wind observations. The shared file retains up to 96 checks over 24 hours. The archive uses two fixed checks.
+- Added a district comparison of historical Seattle canopy and generalized overhead and underground segment counts.
+- Added GIS review flags and filtered GeoJSON downloads for approximate places.
+- Documented public utility evidence, field-to-GIS review, limits, tests and the revised roadmap.
+
 ## 0.2.0 · 2026-12-31
 
 - Added GitHub Pages hosting and a shared GitHub Actions collector with a 15-minute target interval.

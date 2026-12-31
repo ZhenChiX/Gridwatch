@@ -7,10 +7,13 @@ import {
   groupByPlace,
   utilities,
   type Row,
+  type Area,
   type Key,
 } from "./model";
 import { archive } from "./useReports";
 
+import { Study, Districts, Review } from "./AreaTools";
+import type { Observation } from "./history";
 type Metric = "affected" | "reports";
 type Entry = { name: string; value: number; color?: string };
 function Bars({ items, total }: { items: Entry[]; total: number }) {
@@ -57,6 +60,9 @@ type Props = {
   label: string;
   included: Key[];
   empty: string;
+  observations: Observation[];
+  locate: (area: Area) => void;
+  start: "Overview" | "Area study";
 };
 export default function Analytics({
   rows,
@@ -64,7 +70,11 @@ export default function Analytics({
   label,
   included,
   empty,
+  observations,
+  locate,
+  start,
 }: Props) {
+  const [tab, show] = useState<string>(start);
   const [metric, setMetric] = useState<Metric>("affected");
   const total = sum(rows),
     areas = groupByPlace(rows);
@@ -83,66 +93,91 @@ export default function Analytics({
   return (
     <>
       <h1>Outage analytics</h1>
-      <p className="asof">
-        {label} ·{" "}
-        {archive ? "Fixed historical example" : "Scheduled every 15 min"} ·{" "}
-        {included.length} of 3 feeds selected and reporting
-      </p>
-      <div className="metrics">
-        {[
-          ["Est. affected", total.affected],
-          ["Outage reports", total.reports],
-          ["Nearby places", areas.length],
-        ].map(([name, n]) => (
-          <div key={name}>
-            <span>{name}</span>
-            <strong>{included.length ? fmt(Number(n)) : "—"}</strong>
-          </div>
+      <div className="studytabs">
+        {["Overview", "Area study", "Districts", "GIS review"].map((t) => (
+          <button aria-pressed={t === tab} onClick={() => show(t)} key={t}>
+            {t}
+          </button>
         ))}
       </div>
-      {rows.length ? (
-        <>
-          <div className="charthead">
-            <div className="segment" aria-label="Chart measure">
-              {(["affected", "reports"] as const).map((m) => (
-                <button
-                  key={m}
-                  aria-pressed={metric === m}
-                  onClick={() => setMetric(m)}
-                >
-                  {m === "affected" ? "Customers" : "Reports"}
-                </button>
-              ))}
-            </div>
-            <button className="export" onClick={() => download(rows, checked)}>
-              <Download />
-              Export selected data (.csv)
-            </button>
-          </div>
-          <div className="charts">
-            <div>
-              <h2>By utility</h2>
-              <Bars items={byProvider.sort(descending)} total={count} />
-              <h2>Reported causes</h2>
-              <Bars items={byCause.sort(descending)} total={count} />
-            </div>
-            <div>
-              <h2>Top nearby places</h2>
-              <Bars
-                items={byPlace.sort(descending).slice(0, 7)}
-                total={count}
-              />
-            </div>
-          </div>
-        </>
-      ) : (
-        <p>{empty}</p>
+      {tab !== "Districts" && (
+        <p className="asof">
+          {label} ·{" "}
+          {archive ? "Fixed historical example" : "Scheduled every 15 min"} ·{" "}
+          {included.length} of 3 feeds selected and reporting
+        </p>
       )}
-      <p>
-        Charts follow the map’s utility filters. Percentages use the selected
-        total. Places are approximate. “Current Outage” is a utility label with
-        no specific cause.
-      </p>
+      {tab === "Area study" ? (
+        <Study {...{ rows, observations, locate, included, empty }} />
+      ) : tab === "Districts" ? (
+        <Districts />
+      ) : tab === "GIS review" ? (
+        <Review
+          key={checked + included.join()}
+          {...{ rows, checked, locate, empty }}
+        />
+      ) : (
+        <>
+          <div className="metrics">
+            {[
+              ["Est. affected", total.affected],
+              ["Outage reports", total.reports],
+              ["Nearby places", areas.length],
+            ].map(([name, n]) => (
+              <div key={name}>
+                <span>{name}</span>
+                <strong>{included.length ? fmt(Number(n)) : "—"}</strong>
+              </div>
+            ))}
+          </div>
+          {rows.length ? (
+            <>
+              <div className="charthead">
+                <div className="segment" aria-label="Chart measure">
+                  {(["affected", "reports"] as const).map((m) => (
+                    <button
+                      key={m}
+                      aria-pressed={metric === m}
+                      onClick={() => setMetric(m)}
+                    >
+                      {m === "affected" ? "Customers" : "Reports"}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  className="export"
+                  onClick={() => download(rows, checked)}
+                >
+                  <Download />
+                  Export selected data (.csv)
+                </button>
+              </div>
+              <div className="charts">
+                <div>
+                  <h2>By utility</h2>
+                  <Bars items={byProvider.sort(descending)} total={count} />
+                  <h2>Reported causes</h2>
+                  <Bars items={byCause.sort(descending)} total={count} />
+                </div>
+                <div>
+                  <h2>Top nearby places</h2>
+                  <Bars
+                    items={byPlace.sort(descending).slice(0, 7)}
+                    total={count}
+                  />
+                </div>
+              </div>
+            </>
+          ) : (
+            <p>{empty}</p>
+          )}
+          <p>
+            Charts follow the map’s utility filters. Percentages use the
+            selected total. Places are approximate. “Current Outage” is a
+            utility label with no specific cause.
+          </p>
+        </>
+      )}
     </>
   );
 }

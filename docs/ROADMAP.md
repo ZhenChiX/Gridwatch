@@ -1,53 +1,56 @@
-# Gridwatch milestones
+# Gridwatch roadmap
 
-Each milestone has a testable outcome. The static demo and shared GitHub Actions collector are implemented. Future stack and hosting choices are proposals.
+The first goal is a defensible area comparison and a repeatable map request workflow. A public outage display, an analyst's draft and an accepted asset revision have different requirements. Keep those records separate as the project grows.
 
-## v0.1.0 · Static regional viewer — complete
+## Released
 
-- [x] Render one dated, aggregated three-utility snapshot with source notes and official links.
-- [x] Filter and inspect nearby places, toggle historical service territories and export selected cause totals.
-- [x] Reconcile all utility combinations and exercise the production build on desktop and mobile.
-- [x] Build a static directory usable at the root or a project subpath.
+| Version | Result | Evidence |
+| --- | --- | --- |
+| 0.1 | Static viewer, grouping, utility filters, archived territories and CSV | 453 reports and 1,638 estimated customers in the original example |
+| 0.2 | Shared GitHub Actions collector, GitHub Pages, availability and expiry | [Update guide](UPDATES.md) and partial-feed browser test |
+| 0.3 | Rolling area study, airport wind, canopy and public line mix, review flags and GeoJSON | [Research and walkthrough](RESEARCH.md), archive comparison, GIS export and mobile checks |
 
-**Acceptance** — The included example reconciles to 453 reports and 1,638 estimated affected customers without calling a live outage API.
+The hosted API originally proposed for 0.3 follows the data quality milestone. The static client now accepts a series of observations so the same analysis can be tested before introducing hosting costs.
 
-## v0.2 · Shared live summary — implemented
+## Next five working days
 
-- [x] Serve the browser application on GitHub Pages with a separate scheduled data branch.
-- [x] Display check times, explain refresh intervals and hide expired counts.
-- [x] Compare impact, reports and nearby places in Analytics.
+| Day | Deliverable | Done when |
+| --- | --- | --- |
+| 1 · Source audit | Record actual run gaps, payload size, rate limits, provider permissions, unit definitions and failure states. | A 24-hour log distinguishes scheduled runs, successful observations, missing intervals and valid zeroes. If delays routinely exceed expiry, prioritize a monitored scheduler. |
+| 2 · GIS validation | Import the archive GeoJSON into QGIS or ArcGIS Pro. Repeat the district join and compare attribution against original boundaries. | Document coordinate order, boundary differences and unmatched labels. Verify 51 exported places and 1,638 affected with all filters cleared to show all providers. |
+| 3 · Practice map request | Prepare a dated map, legend, coverage note, filtered data and a one-page handoff for a fictional internal customer. | Another analyst can reproduce the Pinehurst selection and explain why the map cannot identify a damaged line. |
+| 4 · Field correction exercise | Use a fictional as-built and inspection record. Stage the original, proposed change, evidence, reviewer decision and revision. | Rejected edits leave the baseline intact. Accepted edits produce a before/after map, audit record and rollback. No operational assets are edited. |
+| 5 · Portfolio QA | Test mobile, keyboard navigation, stale sources, repeated observations and a fully quiet interval. Record a short demo. | A reviewer can go from the map to the area comparison and a GIS file, and identify the limitations without assistance. |
 
-## v0.2.x · GIS quality and reproducible updates
+## v0.3.x · Evidence quality
 
-- [ ] Verify coverage, field units, update terms and reuse permissions with data publishers. Keep unsupported utilities link-only.
-- [ ] Replace the archived boundary layer with a maintained, licensed alternative. Record publication date, source CRS and simplification tolerance.
-- [ ] Make capture date, attribution, filters, download names and tests driven by snapshot metadata.
-- [ ] Compare a fixed set of place assignments and totals with an ArcGIS Pro or QGIS workflow. Document discrepancies near boundaries.
+- Verify provider-specific units and reuse terms. Resolve Seattle's customer proxy and SnoPUD tile coverage. Keep PSE link-only pending a permitted source.
+- Compare coverage against a maintained service territory layer. Replace the archived reference only after validating dates, coordinate reference systems and terms.
+- Request aggregated inspection cohorts, replacement completions, customer denominators and annual interruption statistics by consistent geography. Document rejected and incomplete sources.
+- Add automated comparison checks for schema changes, coordinate validity, unusually large payloads and schedule drift.
 
-**Acceptance** — A second authorized snapshot can be validated, substituted and built with a reconciliation report and no application code edits.
+**Exit test** — Publish a coverage report and reconciliation results. No district has an inferred construction date or condition grade.
 
-## v0.3 · Migrate the shared collector to a hosted API
+## v0.4 · Shared API and scheduler
 
-- [ ] Retain the static React frontend. Evaluate a Node.js/TypeScript API with a separate scheduled collector. Publish a versioned JSON schema for observations, coverage and errors.
-- [ ] Set a provider-specific polling budget. Start with a ten-minute interval only where permitted. Honor retry instructions and avoid duplicate upstream requests.
-- [ ] Expose last successful checks and stale-source warnings. Never substitute a zero count for an unavailable source.
-- [ ] Add contract tests for schema changes, partial pages, retries and one-provider failures.
+- Preserve the observation contract in [architecture](TECH_STACK.md). Add a versioned endpoint for bounded time ranges with feed status, observation times, source versions and missing intervals.
+- Evaluate a monitored scheduler with per-provider budgets, timeout handling, Retry-After support and alerting. Cache public summaries independently of user traffic. Move history out of the latest payload as it grows.
+- Add contract tests for multiple pages, failed providers, zero observations, replay and out-of-order delivery. Compare hosting cost and rollback options before deployment.
 
-**Acceptance** — Browsers share a cached result. An unavailable utility is clearly indicated while unaffected sources remain usable. Repeated page loads do not trigger additional upstream requests.
+**Exit test** — The static fixture and an API response produce identical place rows, filters and comparisons. A stale or missing source is visible and a page reload generates no utility calls.
 
-## v0.4 · Managed PostgreSQL and PostGIS
+## v0.5 · PostgreSQL and PostGIS
 
-- [ ] Separate utility, capture, incident revision and geometry tables. Scope identifiers to the utility and account for reused IDs.
-- [ ] Store observation and source timestamps in UTC. Add spatial and temporal indexes, versioned migrations and idempotent ingestion.
-- [ ] Set access controls, retention limits and backup policies. Run a restore drill before retaining history.
-- [ ] Compare managed hosting options for a static frontend, scheduler, API and PostGIS. Document a monthly budget, region, monitoring and rollback plan before committing to a provider.
+- Separate utility, observation, grouped impact, weather reading, geography version and layer provenance. Store UTC time, add unique keys and spatial indexes, define retention and run a backup restore drill.
+- Keep incident identity and asset revisions in separately permissioned tables only with authorized source data. Never identify an incident using a place label alone.
+- For authorized review workflows, add role-based controls, decisions, conflict detection, immutable history and rollback. Keep public outputs aggregated.
 
-**Acceptance** — Replaying an import creates no duplicate observations. A restored database reproduces the same historical summary and spatial query.
+**Exit test** — Replaying an import creates no duplicate observations. A restored database reproduces the same study for the same date, geography and provider set. Draft edits leave published data unchanged.
 
-## v1.0 · Historical dashboard and operations
+## v1.0 · Comparable reliability and condition studies
 
-- [ ] Add a dated time slider, restoration curves and comparisons by utility. Distinguish missing intervals from verified zeroes.
-- [ ] Measure update delays and failed collections. Document field definitions and publish coverage caveats.
-- [ ] Test keyboard and screen-reader navigation, mobile layouts, peak traffic, data rights and incident response.
+- Support time selection, outage-free intervals, coverage plots and repeated-event studies using verified interruption identities. Separate planned events, storm days and ordinary operations.
+- Add customer-normalized metrics only after validating customers served, interruption counts and duration. Compare against published utility summaries.
+- Compare area-level inspection cohorts and completed work only when dated evidence supports it. Control for geography, exposure and observation coverage. Document confounders and uncertainty.
 
-**Acceptance** — A reviewer can reproduce a storm replay from retained observations and identify gaps. Publish only metrics supported by the available data and customer denominators.
+**Exit test** — Reproduce a published area result with source dates, units, exclusions and uncertainty. Missing evidence disables the affected metric.

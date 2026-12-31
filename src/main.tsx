@@ -13,6 +13,7 @@ import {
   Clock3,
   Info,
   Map as MapIcon,
+  MapPinned,
   Users,
   X,
   Zap,
@@ -48,7 +49,7 @@ function Coverage({
         {archive ? "Archived example" : "Last collection"} ·{" "}
         {stamp(snapshot.checked)}.
         {!archive &&
-          " Updates are scheduled every 15 minutes. GitHub may delay a run. The map checks for changes every five minutes while visible."}
+          " Updates are scheduled every 15 minutes. GitHub may delay a run. The map checks for changes every five minutes while visible."}{" "}
         Check the utility maps for current conditions and outage reporting.
       </p>
       {([...keys, "pse"] as const).map((key) => (
@@ -92,6 +93,19 @@ function Coverage({
           rel="noopener"
         >
           Update guide ↗
+        </a>
+      </p>
+      <h2>Area study and GIS review</h2>
+      <p>
+        Compare nearby places across checks, inspect historical district layers,
+        or flag a group for review in Analytics. Weather describes the time of
+        observation. The map cannot identify weak lines.{" "}
+        <a
+          href="https://github.com/ZhenChiX/Gridwatch/blob/main/docs/RESEARCH.md"
+          target="_blank"
+          rel="noopener"
+        >
+          Research and methods ↗
         </a>
       </p>
       <h2>How to read this map</h2>
@@ -161,7 +175,8 @@ function AreaList({
   );
 }
 function App() {
-  const { snapshot, available, stale, failed, waiting } = useReports();
+  const { snapshot, observations, available, stale, failed, waiting } =
+    useReports();
   const status = archive
     ? "Archive"
     : waiting
@@ -181,8 +196,11 @@ function App() {
   const [panel, show] = useState(false);
   const [focus, focusOn] = useState<Area | null>(null);
   const [reset, setReset] = useState(0);
-  const [details, display] = useState<"coverage" | "analytics">("coverage");
+  const [details, display] = useState<"coverage" | "analytics" | "study">(
+    "coverage",
+  );
   const dialog = useRef<HTMLDialogElement>(null);
+  const [opening, nextOpening] = useState(0);
   const rows = useMemo(
     () => snapshot.rows.filter((r) => selection.includes(r.key)),
     [selection, snapshot],
@@ -205,6 +223,7 @@ function App() {
   }
   function modal(page: typeof details) {
     display(page);
+    nextOpening((n) => n + 1);
     dialog.current?.showModal();
     dialog.current?.scrollTo(0, 0);
   }
@@ -230,6 +249,10 @@ function App() {
           <button onClick={() => modal("analytics")}>
             <ChartNoAxesColumn />
             Analytics
+          </button>
+          <button onClick={() => modal("study")}>
+            <MapPinned />
+            Area study
           </button>
         </nav>
         <div className="right">
@@ -410,16 +433,23 @@ function App() {
         </button>
       </main>
       <dialog
-        className={details === "analytics" ? "analytics" : ""}
+        className={details !== "coverage" ? "analytics" : ""}
         ref={dialog}
         aria-label={details}
         onClick={(e) => {
           if (e.target === dialog.current) dialog.current.close();
         }}
       >
-        <div key={details} id="detail">
-          {details === "analytics" ? (
+        <div key={opening} id="detail">
+          {details !== "coverage" ? (
             <Analytics
+              start={details === "study" ? "Area study" : "Overview"}
+              observations={observations}
+              locate={(area) => {
+                dialog.current?.close();
+                show(false);
+                focusOn({ ...area });
+              }}
               rows={rows}
               checked={snapshot.checked}
               label={label}

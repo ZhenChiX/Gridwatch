@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { expired, type Live } from "./collector";
+import { expired } from "./collector";
 import { checkPayload, currentView } from "./live";
 import { keys, validate } from "./model";
 import archiveData from "./snapshot.json";
+import { fixed, observation, prior, type WindowFile } from "./history";
+import wind from "./sample-wind.json";
+import later from "./sample-later.json";
 validate(archiveData);
+const samples = [fixed(archiveData, wind), observation(checkPayload(later))];
 const archiveView = {
   snapshot: archiveData,
   available: [...keys],
@@ -15,7 +19,7 @@ const url =
   "https://raw.githubusercontent.com/ZhenChiX/Gridwatch/gridwatch-data/latest.json";
 const poll = 5 * 60 * 1000;
 export function useReports() {
-  const [payload, setPayload] = useState<Live | null>(null);
+  const [payload, setPayload] = useState<WindowFile | null>(null);
   const [failed, setFailed] = useState(false);
   const [clock, setClock] = useState(Date.now);
   useEffect(() => {
@@ -66,5 +70,19 @@ export function useReports() {
         : currentView(payload, stale ? clock : (payload?.checked ?? clock)),
     [payload, stale],
   );
-  return { ...view, failed, waiting: !archive && !payload && !failed };
+  const observations = useMemo(
+    () =>
+      archive
+        ? samples
+        : payload && !stale
+          ? [...prior(payload), payload].map(observation)
+          : [],
+    [payload, stale],
+  );
+  return {
+    ...view,
+    observations,
+    failed,
+    waiting: !archive && !payload && !failed,
+  };
 }
