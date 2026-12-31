@@ -1,0 +1,493 @@
+{
+  "checked": 1798055011308,
+  "sources": {
+    "scl": 1798054807000,
+    "sno": 1798054796513,
+    "tpu": 1798054779634
+  },
+  "rows": [
+    {
+      "key": "scl",
+      "place": "North City",
+      "cause": "Investigating",
+      "reports": 27,
+      "affected": 128
+    },
+    {
+      "key": "scl",
+      "place": "Shoreline",
+      "cause": "Investigating",
+      "reports": 49,
+      "affected": 160
+    },
+    {
+      "key": "scl",
+      "place": "Beacon Hill",
+      "cause": "Investigating",
+      "reports": 2,
+      "affected": 2
+    },
+    {
+      "key": "scl",
+      "place": "Bitter Lake",
+      "cause": "Investigating",
+      "reports": 21,
+      "affected": 49
+    },
+    {
+      "key": "scl",
+      "place": "Greenwood",
+      "cause": "Investigating",
+      "reports": 4,
+      "affected": 15
+    },
+    {
+      "key": "scl",
+      "place": "Tukwila",
+      "cause": "Investigating",
+      "reports": 25,
+      "affected": 25
+    },
+    {
+      "key": "scl",
+      "place": "Green Lake",
+      "cause": "Investigating",
+      "reports": 10,
+      "affected": 46
+    },
+    {
+      "key": "scl",
+      "place": "Pinehurst",
+      "cause": "Investigating",
+      "reports": 9,
+      "affected": 309
+    },
+    {
+      "key": "scl",
+      "place": "Richmond Beach",
+      "cause": "Investigating",
+      "reports": 21,
+      "affected": 62
+    },
+    {
+      "key": "scl",
+      "place": "University District",
+      "cause": "Investigating",
+      "reports": 3,
+      "affected": 3
+    },
+    {
+      "key": "scl",
+      "place": "Columbia City",
+      "cause": "Investigating",
+      "reports": 4,
+      "affected": 4
+    },
+    {
+      "key": "scl",
+      "place": "Mountlake Terrace",
+      "cause": "Investigating",
+      "reports": 5,
+      "affected": 5
+    },
+    {
+      "key": "scl",
+      "place": "Lake Forest Park",
+      "cause": "Investigating",
+      "reports": 19,
+      "affected": 105
+    },
+    {
+      "key": "scl",
+      "place": "Haller Lake",
+      "cause": "Investigating",
+      "reports": 15,
+      "affected": 70
+    },
+    {
+      "key": "scl",
+      "place": "Northgate",
+      "cause": "Tree/Vegetation",
+      "reports": 1,
+      "affected": 1
+    },
+    {
+      "key": "scl",
+      "place": "White Center",
+      "cause": "Investigating",
+      "reports": 33,
+      "affected": 33
+    },
+    {
+      "key": "scl",
+      "place": "Lake City",
+      "cause": "Investigating",
+      "reports": 6,
+      "affected": 31
+    },
+    {
+      "key": "scl",
+      "place": "Queen Anne",
+      "cause": "Investigating",
+      "reports": 5,
+      "affected": 5
+    },
+    {
+      "key": "scl",
+      "place": "Burien",
+      "cause": "Investigating",
+      "reports": 35,
+      "affected": 35
+    },
+    {
+      "key": "scl",
+      "place": "West Seattle",
+      "cause": "Investigating",
+      "reports": 2,
+      "affected": 2
+    },
+    {
+      "key": "scl",
+      "place": "Rainier Beach",
+      "cause": "Investigating",
+      "reports": 10,
+      "affected": 10
+    },
+    {
+      "key": "scl",
+      "place": "Capitol Hill",
+      "cause": "Investigating",
+      "reports": 4,
+      "affected": 4
+    },
+    {
+      "key": "scl",
+      "place": "Briarcrest",
+      "cause": "Investigating",
+      "reports": 8,
+      "affected": 15
+    },
+    {
+      "key": "scl",
+      "place": "Northgate",
+      "cause": "Investigating",
+      "reports": 13,
+      "affected": 68
+    },
+    {
+      "key": "scl",
+      "place": "Pinehurst",
+      "cause": "Tree/Vegetation",
+      "reports": 1,
+      "affected": 1
+    },
+    {
+      "key": "scl",
+      "place": "Normandy Park",
+      "cause": "Investigating",
+      "reports": 6,
+      "affected": 6
+    },
+    {
+      "key": "scl",
+      "place": "Seattle",
+      "cause": "Investigating",
+      "reports": 3,
+      "affected": 3
+    },
+    {
+      "key": "scl",
+      "place": "Ballard",
+      "cause": "Investigating",
+      "reports": 2,
+      "affected": 2
+    },
+    {
+      "key": "scl",
+      "place": "Shoreline",
+      "cause": "Tree/Vegetation",
+      "reports": 1,
+      "affected": 1
+    },
+    {
+      "key": "scl",
+      "place": "Capitol Hill",
+      "cause": "Tree/Vegetation",
+      "reports": 1,
+      "affected": 1
+    },
+    {
+      "key": "scl",
+      "place": "SeaTac",
+      "cause": "Investigating",
+      "reports": 2,
+      "affected": 2
+    },
+    {
+      "key": "scl",
+      "place": "Madrona",
+      "cause": "Investigating",
+      "reports": 2,
+      "affected": 2
+    },
+    {
+      "key": "scl",
+      "place": "Renton",
+      "cause": "Investigating",
+      "reports": 2,
+      "affected": 2
+    },
+    {
+      "key": "scl",
+      "place": "Mountlake Terrace",
+      "cause": "Tree/Vegetation",
+      "reports": 1,
+      "affected": 1
+    },
+    {
+      "key": "scl",
+      "place": "North City",
+      "cause": "Tree/Vegetation",
+      "reports": 3,
+      "affected": 53
+    },
+    {
+      "key": "scl",
+      "place": "Lake City",
+      "cause": "Tree/Vegetation",
+      "reports": 1,
+      "affected": 1
+    },
+    {
+      "key": "scl",
+      "place": "Briarcrest",
+      "cause": "Tree/Vegetation",
+      "reports": 1,
+      "affected": 2
+    },
+    {
+      "key": "scl",
+      "place": "Bitter Lake",
+      "cause": "Tree/Vegetation",
+      "reports": 1,
+      "affected": 22
+    },
+    {
+      "key": "sno",
+      "place": "Edmonds",
+      "cause": "Tree in Line",
+      "reports": 1,
+      "affected": 1
+    },
+    {
+      "key": "sno",
+      "place": "Edmonds",
+      "cause": "Storm Related Damage",
+      "reports": 1,
+      "affected": 4
+    },
+    {
+      "key": "sno",
+      "place": "Richmond Beach",
+      "cause": "Storm Related Damage",
+      "reports": 1,
+      "affected": 1
+    },
+    {
+      "key": "sno",
+      "place": "Shoreline",
+      "cause": "Storm Related Damage",
+      "reports": 1,
+      "affected": 19
+    },
+    {
+      "key": "sno",
+      "place": "Lake Roesiger",
+      "cause": "Storm Related Damage",
+      "reports": 3,
+      "affected": 16
+    },
+    {
+      "key": "sno",
+      "place": "Everett",
+      "cause": "Storm Related Damage",
+      "reports": 1,
+      "affected": 5
+    },
+    {
+      "key": "sno",
+      "place": "Mill Creek",
+      "cause": "Storm Related Damage",
+      "reports": 9,
+      "affected": 20
+    },
+    {
+      "key": "sno",
+      "place": "Lynnwood",
+      "cause": "Storm Related Damage",
+      "reports": 4,
+      "affected": 6
+    },
+    {
+      "key": "sno",
+      "place": "Lynnwood",
+      "cause": "Equipment Failure",
+      "reports": 1,
+      "affected": 4
+    },
+    {
+      "key": "sno",
+      "place": "Mountlake Terrace",
+      "cause": "Storm Related Damage",
+      "reports": 2,
+      "affected": 6
+    },
+    {
+      "key": "sno",
+      "place": "Mill Creek",
+      "cause": "Equipment Failure",
+      "reports": 1,
+      "affected": 25
+    },
+    {
+      "key": "sno",
+      "place": "Bothell",
+      "cause": "Storm Related Damage",
+      "reports": 1,
+      "affected": 18
+    },
+    {
+      "key": "sno",
+      "place": "Snohomish",
+      "cause": "Storm Related Damage",
+      "reports": 5,
+      "affected": 6
+    },
+    {
+      "key": "sno",
+      "place": "Mill Creek",
+      "cause": "Tree in Line",
+      "reports": 3,
+      "affected": 4
+    },
+    {
+      "key": "sno",
+      "place": "Snohomish",
+      "cause": "Tree in Line",
+      "reports": 1,
+      "affected": 1
+    },
+    {
+      "key": "sno",
+      "place": "Woodinville",
+      "cause": "Storm Related Damage",
+      "reports": 2,
+      "affected": 5
+    },
+    {
+      "key": "sno",
+      "place": "Lake Roesiger",
+      "cause": "Tree in Line",
+      "reports": 1,
+      "affected": 14
+    },
+    {
+      "key": "sno",
+      "place": "Monroe",
+      "cause": "Storm Related Damage",
+      "reports": 2,
+      "affected": 3
+    },
+    {
+      "key": "tpu",
+      "place": "Elk Plain",
+      "cause": "Current Outage",
+      "reports": 15,
+      "affected": 28
+    },
+    {
+      "key": "tpu",
+      "place": "Spanaway",
+      "cause": "Current Outage",
+      "reports": 1,
+      "affected": 4
+    },
+    {
+      "key": "tpu",
+      "place": "Fife",
+      "cause": "Current Outage",
+      "reports": 2,
+      "affected": 8
+    },
+    {
+      "key": "tpu",
+      "place": "Tacoma",
+      "cause": "Current Outage",
+      "reports": 2,
+      "affected": 6
+    },
+    {
+      "key": "tpu",
+      "place": "Midland",
+      "cause": "Current Outage",
+      "reports": 9,
+      "affected": 10
+    },
+    {
+      "key": "tpu",
+      "place": "Roy",
+      "cause": "Current Outage",
+      "reports": 6,
+      "affected": 20
+    },
+    {
+      "key": "tpu",
+      "place": "Graham",
+      "cause": "Current Outage",
+      "reports": 5,
+      "affected": 21
+    },
+    {
+      "key": "tpu",
+      "place": "McKenna",
+      "cause": "Current Outage",
+      "reports": 3,
+      "affected": 61
+    },
+    {
+      "key": "tpu",
+      "place": "Clear Lake",
+      "cause": "Current Outage",
+      "reports": 1,
+      "affected": 3
+    },
+    {
+      "key": "tpu",
+      "place": "La Grande",
+      "cause": "Current Outage",
+      "reports": 2,
+      "affected": 14
+    },
+    {
+      "key": "tpu",
+      "place": "Frederickson",
+      "cause": "Current Outage",
+      "reports": 1,
+      "affected": 3
+    },
+    {
+      "key": "tpu",
+      "place": "University Place",
+      "cause": "Current Outage",
+      "reports": 2,
+      "affected": 5
+    },
+    {
+      "key": "tpu",
+      "place": "Puyallup",
+      "cause": "Current Outage",
+      "reports": 6,
+      "affected": 11
+    }
+  ]
+}

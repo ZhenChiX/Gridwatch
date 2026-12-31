@@ -155,3 +155,13 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Gridwatch local GIS workspaces, feed captures and browser artifacts
+*.gdb/
+*.sde
+*.aprx.lock
+data/raw/
+data/cache/
+artifacts/
+test-results/
+*.tsbuildinfo
