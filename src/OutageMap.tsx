@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { colors, fmt, grade, utilities, type Area } from "./model";
 import { places } from "./places";
+import { archive } from "./useReports";
 
 function home(map: L.Map) {
   map.closePopup();
@@ -310,6 +311,16 @@ export default function OutageMap({ areas, focus, reset, label }: Props) {
       </div>
       {menu === "layers" && (
         <div id="options" className="floating">
+          <a
+            className="catalogLink"
+            href={
+              archive
+                ? "?map=infrastructure&view=archive"
+                : "?map=infrastructure"
+            }
+          >
+            City Light infrastructure ↗
+          </a>
           <label>
             <input
               type="checkbox"

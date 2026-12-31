@@ -2,6 +2,8 @@
 
 [Live map](https://zhenchix.github.io/Gridwatch/) · [December example](https://zhenchix.github.io/Gridwatch/?view=archive) · [Latest grouped file](https://raw.githubusercontent.com/ZhenChiX/Gridwatch/gridwatch-data/latest.json) · [Run history](https://github.com/ZhenChiX/Gridwatch/actions/workflows/refresh.yml)
 
+**[Infrastructure](INFRASTRUCTURE.md)** has its own update rules. The browser requests public ArcGIS features on demand. Reload requests the active layers again. The retrieval time is separate from the publisher’s last edit and the outage collector. Historical district measures are fixed.
+
 ## What does the time mean?
 
 - **Checked** is when the collector finished reading the utility maps. Every viewer sees the same collection time for a given file. Times on the website are Pacific time.

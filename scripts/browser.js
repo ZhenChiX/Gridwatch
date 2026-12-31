@@ -158,6 +158,79 @@ try {
     .waitFor();
   assert.deepEqual(await stats(), ["—", "—"]);
   assert.equal(await page.locator(".bubble").count(), 0);
+  // Keep ArcGIS regressions deterministic even on a quiet day or during maintenance.
+  let broken = true;
+  await page.route("https://services.arcgis.com/**", async (route) => {
+    const { pathname, searchParams } = new URL(route.request().url());
+    const features = [];
+    const json = { type: "FeatureCollection", features };
+    if (pathname.includes("SCL_Light_Poles")) {
+      if (!searchParams.has("geometry")) errors.push("missing street extent");
+      features.push({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [-122.386, 47.669] },
+        properties: { HAS_STREETLIGHT: "YES", HEIGHT: 40 },
+      });
+    }
+    if (pathname.includes("SCL_Lines_1")) json.exceededTransferLimit = true;
+    if (pathname.includes("Underground_Structures") && broken)
+      return route.fulfill({ status: 503 });
+    await route.fulfill({ json });
+  });
+  await page.locator("nav .infraLink").click();
+  await page.locator(".scl-poles").first().click();
+  await page.getByText("Approx. height 40 ft").waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByText(/Too many features/).waitFor();
+  assert.equal(await page.locator('[data-layer="lines"] b').count(), 0);
+  broken = false;
+  await press("Retry");
+  await page.locator('[data-layer="structures"] b').waitFor();
+  await page.getByRole("button", { name: /With streetlight/ }).click();
+  assert.equal(await page.locator(".scl-poles").count(), 0);
+  await page.locator(".changeScale").click();
+  await page.getByLabel("District shading").selectOption("canopy");
+  await page.getByText(/UVM canopy coverage · 2021/).waitFor();
+  assert.equal(await page.locator(".leaflet-district-pane path").count(), 7);
+  await page.locator(".infraActions button").first().click();
+  assert.ok(await page.getByText("Accept 40 ft").isDisabled());
+  await press("Hold for review");
+  await page.getByLabel(/D02 · Approved/).check();
+  await press("Accept 40 ft");
+  await press("Restore R01");
+  const logDownload = page.waitForEvent("download");
+  await press("Export log");
+  const logged = JSON.parse(
+    await readFile(await (await logDownload).path(), "utf8"),
+  );
+  assert.deepEqual(
+    logged.history.map((r) => r.decision),
+    ["hold", "accept", "rollback"],
+  );
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.locator(".jumpPlace select").selectOption("Fremont");
+  await press("Layers & counts");
+  await page.locator('[data-layer="poles"] b').waitFor();
+  assert.equal(
+    await page
+      .getByRole("button", { name: /With streetlight/ })
+      .getAttribute("aria-pressed"),
+    "false",
+  );
+  await press("Close layers");
+  await page.locator("nav a").click();
+  await page.locator("nav .infraLink").waitFor();
+  for (const width of [320, 375, 412, 480, 781, 900, 1050, 1201]) {
+    await page.setViewportSize({ width, height: 800 });
+    assert.ok(
+      await page
+        .locator("header")
+        .evaluate((h) => h.scrollWidth <= h.clientWidth),
+      "header overflow at " + width,
+    );
+  }
+  assert.deepEqual(errors, []);
   console.log("Browser checks passed");
 } finally {
   await browser?.close();

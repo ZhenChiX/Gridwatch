@@ -8,7 +8,13 @@ Explore reported outages around Puget Sound. Select utilities, compare nearby pl
 
 [Utility research and methods](docs/RESEARCH.md) · [Technology and architecture](docs/TECH_STACK.md) · [Data sources and limitations](docs/DATA.md) · [Milestones](docs/ROADMAP.md) · [Release notes](CHANGELOG.md)
 
-## Explore v0.3
+## Explore v0.4
+
+Open the **[Seattle infrastructure map](https://zhenchix.github.io/Gridwatch/?map=infrastructure)**. Filter overhead and underground line segments, poles and underground structures, then add streetlight repair tickets. Switch to **[City overview](https://zhenchix.github.io/Gridwatch/?map=infrastructure&scale=city)** for project footprints, service limits and district comparisons. Infrastructure layers come directly from ArcGIS when requested, independently of outage updates.
+
+Try **Review lab** to hold a fictional field note, accept a documented correction, roll it back and export the audit trail. **GIS tools** includes the layer directory and an [18-page field guide](public/Gridwatch-Infrastructure-GIS.pdf). The [walkthrough](docs/INFRASTRUCTURE.md) covers data limitations and where ArcGIS Online or ArcGIS Pro is useful.
+
+## Explore outages and area comparisons
 
 1. Open the [archive](https://zhenchix.github.io/Gridwatch/?view=archive) and choose **Area study**. Compare places by repeated checks, peak estimated customers or the latest observation. Filter by reported cause. The paired samples are a week apart. Live mode uses up to 24 hours of available observations.
 2. Select **Districts** for Seattle's historical canopy cover and overhead share of mapped line segments. These describe district context. They cannot establish construction date, physical condition or the cause of an outage. [Seattle City Light notice](public/SCL-NOTICE.txt).
@@ -47,7 +53,7 @@ The markers represent **51 nearby place labels**. They are approximate and canno
 
 ## Verify a change
 
-- `npm test` runs 16 data, spatial, history and export tests without a browser.
+- `npm test` runs the data, spatial, history, layer quality, review and export tests without a browser.
 - `npm run check` runs those tests, TypeScript checks and the production build.
 - `npm run test:browser` starts a temporary preview of the built files under a subpath. It checks desktop and mobile workflows, captures screenshots in `artifacts/` and exits. It requires Chromium, port 4178 and internet access for map tiles. Set `CHROMIUM_PATH` if Chromium is outside `/usr/bin/chromium`.
 

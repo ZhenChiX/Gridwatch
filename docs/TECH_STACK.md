@@ -1,4 +1,4 @@
-# Technology and architecture · v0.3.0
+# Technology and architecture · v0.4.0
 
 ## Decisions
 
@@ -26,6 +26,9 @@ flowchart LR
   C --> D[Map and nearby places]
   C --> E[Analytics by utility, cause and place]
   C --> F[CSV export]
+  P[Seattle ArcGIS feature services] --> Q[Validate layers by scale and extent]
+  Q --> M[Infrastructure explorer]
+  I --> M
   G[Territory GeoJSON] -->|on demand| D
   H[Esri tiles] --> D
   I[Historical canopy and line summaries] --> S[Area study and districts]
@@ -41,6 +44,8 @@ The basemap requires an internet connection and sends tile requests for the visi
 
 | File | Responsibility |
 | --- | --- |
+| `src/Infrastructure.tsx`, `src/layerCatalog.ts` | Scale switching, bounded ArcGIS reads, validation, legends, feature pop-ups and district shading |
+| `src/ToolsDialog.tsx`, `src/reviewLab.ts` | ArcGIS handoff, synthetic correction exercise and audit export |
 | `src/main.tsx` | Selection, sidebar, source notes and navigation |
 | `src/Analytics.tsx` | Filtered counts, comparisons and CSV export |
 | `scripts/collect.js`, `src/collector.ts` | Scheduled ArcGIS and vector tile reads, deduplication and aggregation |
@@ -63,4 +68,4 @@ The basemap requires an internet connection and sends tile requests for the visi
 
 ## Hosting
 
-Build with `npm ci && npm run check`. Publish only the contents of `dist/`. Static hosts must serve the JavaScript modules and GeoJSON over HTTP. The current view needs cross-origin access to raw.githubusercontent.com. No server endpoints are needed on the hosting origin. If a host uses a restrictive content security policy, allow tile images from `https://server.arcgisonline.com`. Keep raw captures outside the published directory. Roll back by redeploying a previously validated build.
+Build with `npm ci && npm run check`. Publish only the contents of `dist/`. Static hosts must serve the JavaScript modules and GeoJSON over HTTP. The [infrastructure map](INFRASTRUCTURE.md) requires HTTPS connections to services.arcgis.com for the six public layers. The current outage view needs cross-origin access to raw.githubusercontent.com. No server endpoints are needed on the hosting origin. If a host uses a restrictive content security policy, allow tile images from `https://server.arcgisonline.com`. Keep raw captures outside the published directory. Roll back by redeploying a previously validated build.

@@ -1,0 +1,699 @@
+.infraLink,
+.infra nav a,
+.infraActions,
+.infraActions button,
+.jumpPlace,
+.changeScale,
+.layerDrawer,
+.infraRowHead,
+.infraRowHead label,
+.infraKeys button,
+.layerHeading,
+.infraResources > a,
+.infraResources > button,
+.fullGuide,
+.evidence,
+.labButtons,
+.themeSelect {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.infraLink,
+.infra nav a {
+  height: 100%;
+  font-weight: 580;
+  color: #52637d;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.infraLink:hover,
+.infra nav a:hover,
+.catalogLink,
+.infraResources > button,
+.infraResources > a,
+.infraResources p a,
+.layerHeading button,
+.infraRow small button {
+  color: var(--blue);
+}
+.catalogLink {
+  display: block;
+  padding: 11px 10px;
+  font-size: 13px;
+  text-decoration: none;
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+#options {
+  z-index: 4;
+  max-height: calc(100% - 90px);
+  overflow: auto;
+}
+.infraActions {
+  margin-left: auto;
+  gap: 20px;
+}
+.infraActions button {
+  font-size: 13px;
+  color: #394e6d;
+  font-weight: 580;
+  white-space: nowrap;
+}
+.infraActions button:last-child {
+  background: #eaf1ff;
+  color: #2157cf;
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+.infra aside {
+  display: flex;
+  flex-direction: column;
+  flex-basis: clamp(340px, 27vw, 400px);
+}
+.infraTop {
+  padding: 22px 22px 17px;
+  border-bottom: 1px solid var(--line);
+}
+.infraTop p,
+.layerHelp,
+.infraResources p,
+.infraRow small {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #536780;
+}
+.infraTop p {
+  margin: 6px 0 16px;
+}
+.infraTop .segment button {
+  flex: 1;
+  padding: 9px 4px;
+  white-space: nowrap;
+}
+.layerHeading {
+  padding: 17px 22px 6px;
+  justify-content: space-between;
+}
+.layerHeading button,
+.infraRow small button {
+  font-size: 12px;
+  font-weight: 600;
+  gap: 5px;
+}
+.layerHeading button svg {
+  width: 14px;
+}
+.layerHelp {
+  padding: 0 22px 9px;
+}
+.infraRow {
+  margin: 0 22px;
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+  font-variant-numeric: tabular-nums;
+}
+.infraRowHead {
+  gap: 7px;
+}
+.infraRowHead label {
+  cursor: pointer;
+  font-weight: 630;
+  font-size: 13.5px;
+  letter-spacing: -0.15px;
+  flex: 1;
+}
+.infraRowHead input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: none;
+  cursor: pointer;
+}
+.infraRowHead b {
+  font-size: 13px;
+  font-weight: 650;
+}
+.infraRowHead a {
+  color: #62738a;
+  display: flex;
+}
+.infraRowHead a:hover {
+  color: var(--blue);
+}
+.infraRow small {
+  display: block;
+  margin: 7px 0 0 24px;
+}
+.infraKeys {
+  display: grid;
+  gap: 4px;
+  margin: 9px 0 0 20px;
+}
+.infraKeys button {
+  justify-content: flex-start;
+  font-size: 12px;
+  border-radius: 4px;
+  color: #425773;
+  padding: 4px 6px;
+  min-height: 24px;
+  font-weight: 475;
+  gap: 10px;
+}
+.infraKeys button:hover,
+.infraResources > button:hover,
+.infraResources > a:hover {
+  background: #f0f5ff;
+}
+.infraKeys button[aria-pressed="false"] {
+  opacity: 0.62;
+  text-decoration: line-through;
+}
+.infraKeys button span {
+  margin-left: auto;
+  color: #465973;
+}
+.infraKeys i {
+  width: 18px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 1px;
+}
+.infraKeys .underground {
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 7px,
+    transparent 7px 11px
+  );
+}
+.infraKeys .dot,
+.infraKeys .box,
+.scl-structures i {
+  height: 11px;
+  width: 11px;
+  border: 1.6px solid #192b44;
+  margin: 0 3.5px;
+  border-radius: 50%;
+}
+.infraKeys .box,
+.scl-structures i {
+  border-radius: 2px;
+}
+.scl-structures i {
+  margin: 0;
+  display: block;
+  border-color: #153c48;
+  box-shadow: 0 0 0 1px #fffc;
+}
+.infraKeys .polygon {
+  height: 11px;
+  border: 2px solid currentColor;
+  background: color-mix(in srgb, currentColor 23%, white);
+}
+.infraResources {
+  padding: 13px 20px 18px;
+  margin-top: auto;
+}
+.infraResources > button,
+.infraResources > a {
+  font-size: 12px;
+  font-weight: 580;
+  text-align: left;
+  justify-content: flex-start;
+  text-decoration: none;
+  width: 100%;
+  padding: 8px 3px;
+  border-radius: 6px;
+}
+.infraResources svg:last-child {
+  margin-left: auto;
+  width: 15px;
+}
+.infraResources p {
+  font-size: 11px;
+  margin-top: 8px;
+}
+.infra #map {
+  background: #ebf1f7;
+}
+.infra #map .leaflet-tile-pane {
+  filter: saturate(0.32) contrast(0.85) brightness(1.09);
+}
+.infra #map .leaflet-control-attribution {
+  font-size: 9px;
+}
+.infra #map .leaflet-control-scale {
+  margin: 0 0 22px 13px;
+}
+.infra .popup a {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.infra .popup p {
+  margin: 8px 0;
+  line-height: 1.5;
+  color: #475876;
+}
+.infra .popup h3 {
+  margin-bottom: 7px;
+}
+.infraCredit {
+  position: absolute;
+  bottom: 22px;
+  right: 14px;
+  border-radius: 4px;
+  background: #fffffff2;
+  font-size: 10px;
+  color: #425775;
+  padding: 4px 7px;
+}
+.infra .tools {
+  bottom: 62px;
+}
+.jumpPlace,
+.changeScale,
+.layerDrawer {
+  padding: 0 14px;
+  height: 43px;
+  font-size: 13px;
+  font-weight: 585;
+  color: #1f4168;
+}
+.jumpPlace select,
+.themeSelect select {
+  cursor: pointer;
+  border: none;
+  background: white;
+  color: inherit;
+  font: inherit;
+  padding: 6px 0;
+  min-width: 0;
+}
+.themeSelect {
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 620;
+}
+.themeSelect select {
+  font-size: 12px;
+  color: #1654d3;
+}
+.shades {
+  display: flex;
+  gap: 4px;
+  margin: 9px 0;
+  font-size: 11px;
+  color: #455878;
+}
+.shades span {
+  flex: 1;
+}
+.shades i {
+  display: block;
+  height: 8px;
+  border-radius: 2px;
+  margin-bottom: 4px;
+}
+.shades + small {
+  margin-left: 0;
+}
+.closeLayer,
+.layerDrawer {
+  display: none;
+}
+.gisDialog {
+  width: min(756px, 94vw);
+}
+.gisDialog .source {
+  flex-wrap: wrap;
+}
+.gisDialog .source div {
+  white-space: nowrap;
+}
+.appChoices,
+.labSheet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.appChoices > div,
+.labSheet {
+  background: #f1f6ff;
+  border-radius: 10px;
+  padding: 15px;
+}
+#detail .appChoices h2 {
+  margin: 0;
+}
+#detail .appChoices p {
+  margin: 8px 0;
+}
+.appChoices a,
+.fullGuide {
+  font-size: 13px;
+}
+.fullGuide {
+  margin-top: 14px;
+}
+.labSheet {
+  grid-template-columns: 1.55fr 1fr;
+  align-items: center;
+}
+.labSheet svg {
+  width: 100%;
+  font-size: 12px;
+  font-weight: 650;
+  fill: #263d59;
+  background-size: 22px 22px;
+  background-image:
+    linear-gradient(#cfdded5c 1px, transparent 1px),
+    linear-gradient(90deg, #cfdded5c 1px, transparent 1px);
+}
+.labSheet b,
+.labSheet small {
+  display: block;
+  margin: 6px 0;
+}
+.labSheet b {
+  font-size: 19px;
+  letter-spacing: -0.5px;
+}
+.labSheet small,
+.log small {
+  color: #586d85;
+  font-size: 12px;
+}
+.evidence {
+  font-size: 13px;
+  line-height: 1.45;
+  margin-top: 12px;
+  cursor: pointer;
+}
+.labButtons {
+  flex-wrap: wrap;
+}
+.labButtons button {
+  font-size: 13px;
+}
+.secondary {
+  padding: 11px;
+  border: 1px solid #dae1ec;
+  border-radius: 8px;
+}
+.secondary:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.log {
+  font-size: 13px;
+  line-height: 1.9;
+  padding-left: 23px;
+}
+.log small {
+  padding-left: 6px;
+}
+@media (max-width: 1200px) {
+  header {
+    gap: 24px;
+  }
+  nav {
+    gap: 17px;
+  }
+  .infraLink,
+  nav button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 1010px) {
+  header {
+    gap: 14px;
+    padding: 0 14px;
+  }
+  .infraLink svg.lucide,
+  nav button svg.lucide,
+  .infra nav a svg.lucide {
+    display: none;
+  }
+  nav {
+    gap: 12px;
+  }
+  .infraLink,
+  nav button {
+    font-size: 12px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .brand img {
+    width: 30px;
+  }
+}
+@media (max-width: 880px) and (min-width: 781px) {
+  .right #checked {
+    max-width: 115px;
+    font-size: 11px;
+  }
+  nav {
+    gap: 10px;
+  }
+  .right {
+    gap: 4px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  .brand img {
+    width: 25px;
+  }
+  header {
+    gap: 12px;
+    padding: 0 10px;
+  }
+}
+@media (max-width: 780px) {
+  .infra header {
+    height: 64px;
+    padding-bottom: 0;
+    gap: 10px;
+  }
+  .infra main {
+    height: calc(100dvh - 64px);
+  }
+  .infra aside {
+    display: none;
+    top: 64px;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding-bottom: 0;
+  }
+  .infra main.panel aside {
+    display: flex;
+  }
+  .closeLayer {
+    display: flex;
+    width: 30px;
+    height: 30px;
+  }
+  .layerDrawer {
+    display: flex;
+    position: absolute;
+    bottom: 57px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--blue);
+    color: white;
+    white-space: nowrap;
+  }
+  .infra .tools {
+    bottom: 55px;
+  }
+  .infraActions {
+    gap: 12px;
+  }
+  .infraActions button,
+  .infra nav a {
+    font-size: 12px;
+  }
+  .infraActions button:last-child {
+    padding: 8px;
+  }
+  .infra #toolbar > * {
+    height: 39px;
+    font-size: 12px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .infra #toolbar {
+    gap: 6px;
+  }
+  .infra #toolbar svg {
+    width: 16px;
+  }
+  .jumpPlace {
+    min-width: 0;
+  }
+  .changeScale {
+    white-space: nowrap;
+  }
+  .infraCredit {
+    bottom: 24px;
+  }
+  .infra .tools button {
+    height: 38px;
+    width: 38px;
+  }
+  .infraRowHead input {
+    height: 19px;
+    width: 19px;
+  }
+  .infraKeys button {
+    min-height: 32px;
+  }
+  .appChoices,
+  .labSheet {
+    grid-template-columns: 1fr;
+  }
+  .labSheet svg {
+    max-height: 120px;
+  }
+  .labSheet {
+    gap: 0;
+  }
+  .infra .gisDialog {
+    max-height: 88dvh;
+  }
+}
+@media (max-width: 540px) {
+  .brand {
+    font-size: 16px;
+    gap: 5px;
+  }
+  .brand img {
+    width: 23px;
+  }
+  header {
+    gap: 10px;
+    padding: 0 10px;
+  }
+  .infraLink,
+  nav button {
+    font-size: 11.5px;
+  }
+  nav {
+    gap: 10px;
+  }
+  .infraActions button svg,
+  .infra #toolbar button svg {
+    display: none;
+  }
+  .infraActions {
+    gap: 9px;
+  }
+  .infraActions button,
+  .infra nav a {
+    font-size: 11px;
+  }
+  .infra .brand {
+    font-size: 16px;
+  }
+  .infra #toolbar label {
+    flex: 1;
+  }
+}
+@media (max-width: 460px) {
+  header:not(.infra header) {
+    height: 102px;
+    padding-bottom: 26px;
+    align-content: flex-start;
+    row-gap: 0;
+  }
+  header:not(.infra header) .brand {
+    height: 41px;
+  }
+  header:not(.infra header) nav {
+    order: 3;
+    width: 100%;
+    height: 28px;
+    justify-content: space-between;
+    padding: 0 6px;
+  }
+  header:not(.infra header) nav > * {
+    font-size: 12px;
+  }
+  main:not(.infra main) {
+    height: calc(100dvh - 102px);
+  }
+  main:not(.infra main) aside {
+    top: 102px;
+  }
+  .infra .brand {
+    font-size: 14px;
+  }
+  .infra .brand img {
+    width: 20px;
+  }
+  .infra header {
+    padding: 0 7px;
+    gap: 7px;
+  }
+  .infraActions {
+    gap: 6px;
+  }
+  .infraActions button:last-child {
+    padding: 7px 5px;
+  }
+}
+@media (max-width: 355px) {
+  .infra .brand img,
+  .infra #toolbar label svg {
+    display: none;
+  }
+  .infraActions button,
+  .infra nav a {
+    font-size: 10px;
+  }
+  .infra #toolbar > * {
+    font-size: 11px;
+    padding: 0 7px;
+  }
+  .infraCredit {
+    font-size: 9px;
+  }
+}
+.infraRow .retrieved {
+  font-size: 10.5px;
+  color: #546a84;
+  margin-top: 6px;
+}
+.layerStatus,
+.layerStatus span {
+  display: none;
+}
+@media (max-width: 780px) {
+  .layerStatus {
+    display: block;
+    position: absolute;
+    bottom: 112px;
+    max-width: 62%;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .infra main:has(.pending):not(:has(.issue)) .layerStatus span:first-child,
+  .infra main:has(.issue) .layerStatus span:last-child {
+    display: block;
+    border-radius: 8px;
+    background: white;
+    padding: 6px 10px;
+    box-shadow: 0 1px 8px #14325238;
+  }
+  .infra main:has(.issue) .layerStatus span:last-child {
+    background: #fff4d9;
+    color: #683807;
+  }
+}

@@ -14,6 +14,7 @@ import {
   Info,
   Map as MapIcon,
   MapPinned,
+  Layers,
   Users,
   X,
   Zap,
@@ -35,6 +36,7 @@ import { archive, useReports } from "./useReports";
 import OutageMap from "./OutageMap";
 
 import Analytics from "./Analytics";
+import Infrastructure from "./Infrastructure";
 function Coverage({
   snapshot,
   available,
@@ -47,7 +49,7 @@ function Coverage({
       <h1>Data & coverage</h1>
       <p>
         {archive ? "Archived example" : "Last collection"} ·{" "}
-        {stamp(snapshot.checked)}.
+        {snapshot.checked ? stamp(snapshot.checked) : "No timestamp available"}.
         {!archive &&
           " Updates are scheduled every 15 minutes. GitHub may delay a run. The map checks for changes every five minutes while visible."}{" "}
         Check the utility maps for current conditions and outage reporting.
@@ -246,6 +248,17 @@ function App() {
             <MapIcon />
             Outage map
           </button>
+          <a
+            className="infraLink"
+            href={
+              archive
+                ? "?map=infrastructure&view=archive"
+                : "?map=infrastructure"
+            }
+          >
+            <Layers />
+            Infrastructure
+          </a>
           <button onClick={() => modal("analytics")}>
             <ChartNoAxesColumn />
             Analytics
@@ -471,4 +484,10 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  new URLSearchParams(location.search).get("map") === "infrastructure" ? (
+    <Infrastructure />
+  ) : (
+    <App />
+  ),
+);

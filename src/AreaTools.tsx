@@ -284,7 +284,15 @@ export function Districts() {
             Tree canopy
           </button>
         </div>
-        <small>Seattle · 2016 district boundaries</small>
+        <a
+          href={
+            "?map=infrastructure&scale=city&theme=" +
+            (metric === "pct" ? "overhead" : "canopy") +
+            (archive ? "&view=archive" : "")
+          }
+        >
+          View districts on map ↗
+        </a>
       </div>
       <div className="studygrid geo">
         <svg

@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.4.0 · 2026-12-31
+
+- Added the Seattle City Light infrastructure map with six public ArcGIS layers, category filters, neighborhood navigation and per-layer retrieval times.
+- Connected district overhead and canopy comparisons to an interactive city map. Suppressed counts for incomplete or invalid responses.
+- Added a fictional evidence review, rollback and JSON log, plus ArcGIS Online and Pro workflows and the infrastructure field guide.
+- Extended automated and mobile checks for layer failures, filtering, navigation, corrections and exports.
+
 ## 0.3.0 · 2026-12-31
 
 - Added an area comparison with coverage checks, time gaps, reported causes and nearby NOAA wind observations. The shared file retains up to 96 checks over 24 hours. The archive uses two fixed checks.
