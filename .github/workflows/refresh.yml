@@ -1,0 +1,50 @@
+name: Refresh regional outage summary
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/refresh.yml', 'scripts/collect.js', 'src/collector.ts']
+permissions:
+  contents: read
+concurrency:
+  group: gridwatch-data
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/collect.js > latest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grouped-counts
+          path: latest.json
+          retention-days: 1
+  publish:
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: gridwatch-data
+      - uses: actions/download-artifact@v4
+        with:
+          name: grouped-counts
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add latest.json
+          git diff --cached --quiet || git commit -m "Refresh grouped outage counts"
+          git push origin HEAD:gridwatch-data
