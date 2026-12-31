@@ -32,6 +32,10 @@ Select **Partial coverage** or the timestamp for official links. An unavailable 
 
 **Districts** uses fixed, independently dated layers. **GIS review** applies to the map observation. Export before switching tabs or when a new collection is due. Flags stay in memory and are cleared when the panel reopens or its input changes. See [methods](RESEARCH.md) for weather matching, the two archive observations, district context and review steps.
 
+## Deployment observation
+
+The first v0.3 [collector run](https://github.com/ZhenChiX/Gridwatch/actions/runs/52926434175) read all three providers and 11 valid station observations. It inherited the previous v0.2 frame. At verification the two checks were about 55 minutes apart, both triggered by code changes. The site flagged the gap. This verified the data path, while sustained 15-minute scheduling remains unconfirmed. Consult the run history for current performance.
+
 ## Operations
 
 - Source lives on [main](https://github.com/ZhenChiX/Gridwatch/tree/main). The [workflow](../.github/workflows/refresh.yml) runs on a schedule, manual dispatch or changes to the specified collector files. Each run uses a read-only collection job and a separate publishing job.
