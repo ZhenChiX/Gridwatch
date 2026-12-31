@@ -8,6 +8,14 @@ Explore reported outages around Puget Sound. Select utilities, compare nearby pl
 
 [Utility research and methods](docs/RESEARCH.md) · [Technology and architecture](docs/TECH_STACK.md) · [Data sources and limitations](docs/DATA.md) · [Milestones](docs/ROADMAP.md) · [Release notes](CHANGELOG.md)
 
+## Full-page views
+
+Open [Analytics](https://zhenchix.github.io/Gridwatch/#analytics), [Area study](https://zhenchix.github.io/Gridwatch/#area-study), [Districts](https://zhenchix.github.io/Gridwatch/#districts) or [GIS review](https://zhenchix.github.io/Gridwatch/#gis-review) directly. The infrastructure map has its own [GIS tools](https://zhenchix.github.io/Gridwatch/?map=infrastructure#gis-tools) and [Review lab](https://zhenchix.github.io/Gridwatch/?map=infrastructure#review-lab) pages. **Back to map** restores the open map and its current selections. A shared URL opens the section with default selections. Export review flags before leaving GIS review.
+
+[Try Analytics with fixed sample data](https://zhenchix.github.io/Gridwatch/?view=archive#analytics)
+
+![Archive analytics showing the utility split, reported causes and top nearby places](docs/analytics.png)
+
 ## Where does a number come from?
 
 Hover over an **ⓘ** or focus it with Tab for a short explanation. Click, tap or press Enter to open **Source & method**. Try [Distribution lines](https://zhenchix.github.io/Gridwatch/?map=infrastructure) for a layer retrieval time and the publisher’s last data edit, or [Seattle City Light in the archive](https://zhenchix.github.io/Gridwatch/?view=archive) for a collection time and incident edit. On phones, open **Layers & counts** or **Overview** first. [Timestamp definitions](docs/UPDATES.md#source-panels)

@@ -1,0 +1,920 @@
+/* Keep Leaflet sized while the analysis or GIS workspace is open. */
+.mapFrame[inert] {
+  visibility: hidden;
+}
+.workspace {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  --panel-border: #dce4ef;
+  --gap: 18px;
+  --gutter: clamp(20px, 4.2vw, 72px);
+  color: #142642;
+  background: #f4f7fb;
+}
+.workspace :focus-visible,
+.sourcePanel :focus-visible,
+.coverageDrawer :focus-visible {
+  outline: 2px solid #2459d9;
+  outline-offset: 2px;
+}
+.workspace a {
+  color: #1c55ce;
+  font-weight: 570;
+  text-decoration: none;
+}
+.workspace a:hover {
+  text-decoration: underline;
+}
+.workWidth {
+  width: min(calc(100% - 2 * var(--gutter)), 1190px);
+  margin-inline: auto;
+}
+.workspaceBar,
+.workspaceNav {
+  background: #fff;
+  border-bottom: 1px solid var(--panel-border);
+}
+.workspaceBar .workWidth,
+.workspaceNav .workWidth {
+  display: flex;
+  align-items: center;
+}
+.workspaceBar .workWidth {
+  height: 72px;
+  gap: 22px;
+}
+.workspaceBar h1 {
+  font-size: 20px;
+  letter-spacing: -0.65px;
+  font-weight: 660;
+  border-left: 1px solid #d2dbe8;
+  padding-left: 22px;
+  line-height: 26px;
+  outline: none;
+}
+.backMap {
+  margin-left: auto;
+  min-height: 39px;
+  padding: 0 15px;
+  border: 1px solid #d0ddef;
+  color: #1d50b5;
+  font-weight: 600;
+  font-size: 13px;
+  border-radius: 9px;
+}
+.backMap:hover {
+  background: #eff5ff;
+}
+.workspaceNav .workWidth {
+  gap: 34px;
+}
+.workspaceNav button {
+  min-height: 52px;
+  color: #51627e;
+  font-weight: 570;
+  position: relative;
+}
+.workspaceNav button:hover,
+.workspaceNav [aria-current] {
+  color: #1e57dd;
+}
+.workspaceNav [aria-current] {
+  font-weight: 670;
+}
+.workspaceNav [aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  border-radius: 4px 4px 0 0;
+  background: var(--blue);
+}
+.workScroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 20px;
+}
+.workContent {
+  padding: 26px 0 max(42px, env(safe-area-inset-bottom));
+}
+.workContent p {
+  margin: 14px 0;
+  color: #51647d;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.workContent p:first-child {
+  margin-top: 0;
+}
+.workContent p:last-child {
+  margin-bottom: 0;
+}
+.workContent h2,
+.workContent h3 {
+  margin: 0;
+  color: #162b49;
+  font-size: 17px;
+  letter-spacing: -0.45px;
+  font-weight: 660;
+}
+.workContent h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.workContent h2 svg {
+  color: #315fbc;
+}
+.asof,
+.asof span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.asof {
+  margin-bottom: 20px;
+  gap: 14px;
+  color: #546985;
+  flex-wrap: wrap;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.asof span:first-child {
+  color: #324b70;
+  font-weight: 580;
+}
+.asof svg {
+  width: 16px;
+  height: 16px;
+}
+.asof span + span {
+  border-left: 1px solid #cbd5e2;
+  padding-left: 14px;
+}
+.workspace .metrics,
+.workspace .charts,
+.workspace .studygrid,
+.labColumns,
+.appChoices {
+  gap: var(--gap);
+}
+.workspace .metric,
+.charts > div,
+.workspace .profile,
+.workspace .ranked,
+.workspace .geo,
+.workspace .appChoices > div,
+.directory,
+.labSheet,
+.reviewCard,
+.emptyPanel,
+.workspace .log {
+  background: #fff;
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  box-shadow: 0 2px 3px #22355904;
+}
+.workspace .metrics {
+  margin: 0 0 24px;
+}
+.workspace .metric {
+  padding: 19px 22px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: center;
+}
+.workspace .metric i {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  grid-row: span 2;
+  background: #eaf1ff;
+  color: #245de6;
+}
+.workspace .metric.reports i {
+  color: #b76b00;
+  background: #fff3d9;
+}
+.workspace .metric.places i {
+  color: #008473;
+  background: #ddf7f1;
+}
+.metric i svg.lucide {
+  width: 23px;
+  height: 23px;
+}
+.workspace .metric > span {
+  font-size: 13px;
+  font-weight: 560;
+  color: #485e7c;
+}
+.workspace .metric strong {
+  font-size: 31px;
+  letter-spacing: -1.15px;
+  line-height: 1.15;
+  margin: 4px 0 0;
+  font-weight: 675;
+}
+.workspace .charthead {
+  margin-bottom: 16px;
+}
+.workspace .segment {
+  background: #e4ebf5;
+}
+.workspace .segment button {
+  padding: 8px 16px;
+  color: #526580;
+  font-weight: 580;
+}
+.workspace .segment [aria-pressed="true"] {
+  color: #194ec0;
+  box-shadow: 0 1px 4px #12294617;
+}
+.workspace .export {
+  min-height: 40px;
+}
+.overviewHead .export b {
+  display: none;
+  font-weight: 570;
+}
+.workspace .charts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 16px;
+}
+.charts > div {
+  padding: 22px;
+  min-width: 0;
+}
+.charts h2 {
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--line);
+}
+.workspace .chartline {
+  margin: 17px 0 7px;
+  color: #314867;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+.chartline strong {
+  color: #152848;
+  font-weight: 640;
+}
+.workspace .breakdown .bar {
+  height: 7px;
+  background: #eaf0f7;
+}
+.utilityRing {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 22px auto;
+  width: 162px;
+  max-width: 72%;
+  aspect-ratio: 1;
+}
+.utilityRing svg {
+  width: 100%;
+  transform: rotate(-90deg);
+}
+.utilityRing div {
+  position: absolute;
+  font-weight: 680;
+  font-size: 23px;
+  letter-spacing: -0.8px;
+  text-align: center;
+}
+.utilityRing small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 520;
+  color: #61738d;
+  letter-spacing: 0;
+}
+.emptyPanel {
+  text-align: center;
+  padding: 45px 18px;
+  margin-bottom: 20px;
+}
+.emptyPanel p {
+  font-size: 15px;
+}
+.workspace .studytime {
+  background: #e9f1ff;
+  border: 1px solid #d5e5ff;
+  margin: 12px 0 17px;
+  padding: 13px 17px;
+  line-height: 1.7;
+}
+.workspace .filters {
+  margin: 0 0 16px;
+}
+.workspace .filters input,
+.workspace .filters select,
+.workspace .reviewrow select {
+  min-height: 42px;
+}
+.workspace .studygrid {
+  align-items: stretch;
+}
+.workspace .ranked {
+  max-height: clamp(430px, 54dvh, 680px);
+  scrollbar-width: thin;
+}
+.workspace .ranked.review {
+  max-height: none;
+  overflow: visible;
+}
+.workspace .rank {
+  padding: 13px 18px;
+  grid-template-columns: minmax(0, 1fr) repeat(3, minmax(56px, 14%));
+  font-size: 13px;
+}
+.workspace div.rank {
+  background: #f9fbfd;
+  font-weight: 600;
+}
+.workspace .profile {
+  padding: 22px;
+}
+.profilehead button {
+  border-radius: 8px;
+  padding: 7px 12px;
+  background: #edf4ff;
+  color: #1a54cb;
+  font-size: 13px;
+}
+.workspace .profilehead h3 {
+  font-size: 21px;
+}
+.workspace .valuepair {
+  gap: 38px;
+}
+.workspace .valuepair strong {
+  font-size: 25px;
+}
+.workspace .mini {
+  height: 58px;
+  gap: 5px;
+}
+.workspace .mini span {
+  max-width: 60px;
+  flex: 1;
+}
+.workspace .mini:has(span:nth-child(15)) span {
+  max-width: none;
+}
+.workspace .mini:has(span:nth-child(30)) {
+  gap: 1px;
+}
+.workspace .profile dd {
+  font-size: 14px;
+}
+.workspace .reviewrow {
+  padding: 12px 19px;
+  gap: 15px;
+}
+.workspace .reviewrow:last-child {
+  border-bottom: none;
+}
+.workspace .reviewrow button {
+  font-size: 14px;
+}
+.workspace .reviewrow select {
+  min-width: 155px;
+}
+.workspace .reviewrow:has(option:not(:first-child):checked) {
+  background: #f7faff;
+  box-shadow: inset 3px 0 var(--blue);
+}
+.workspace .geo {
+  padding: 22px;
+  align-items: center;
+  gap: 32px;
+}
+.workspace .geo svg {
+  height: clamp(418px, 52dvh, 580px);
+  background: #f2f6fc;
+  padding: 12px;
+}
+.workspace .districtlist h3 {
+  padding: 4px 12px 14px;
+}
+.workspace .districtlist button {
+  min-height: 46px;
+  border-radius: 7px;
+  font-size: 14px;
+}
+.workspace .districtlist .studytime {
+  margin-bottom: 0;
+}
+.workspace .appChoices > div,
+.directory,
+.reviewCard,
+.workspace .labSheet {
+  padding: 23px;
+}
+.workspace .appChoices > div {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 10px;
+}
+.workspace .appChoices p {
+  margin: 0 0 auto;
+}
+.directory {
+  margin: var(--gap) 0;
+}
+.directory .source {
+  padding: 14px 0;
+}
+.directory .source:last-child {
+  padding-bottom: 0;
+}
+.directory .source div {
+  white-space: nowrap;
+}
+.directory .source a {
+  padding: 6px 5px;
+}
+.workspace .fullGuide {
+  margin: 0;
+  padding: 13px 15px;
+  background: #e6efff;
+  width: fit-content;
+  border-radius: 9px;
+}
+.labColumns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.workspace .labSheet {
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+.workspace .labSheet svg {
+  max-height: none;
+  background-color: #f5f9ff;
+  border-radius: 9px;
+  padding: 10px;
+}
+.workspace .evidence {
+  padding: 14px;
+  gap: 8px;
+  align-items: start;
+  border: 1px solid #d7e0ee;
+  border-radius: 10px;
+}
+.workspace .evidence:has(:checked) {
+  border-color: #6094ff;
+  background: #f1f6ff;
+}
+.evidence input {
+  margin: 2px 2px 0 0;
+  flex: none;
+}
+.labPage h2:not(:first-child) {
+  margin-top: 24px;
+}
+.workspace .log {
+  margin: 12px 0;
+  padding: 14px 16px 14px 38px;
+  overflow-wrap: anywhere;
+}
+.workspace .labButtons button {
+  min-height: 42px;
+}
+dialog.sourcePanel,
+dialog.coverageDrawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  max-width: 100%;
+  width: min(480px, 100vw);
+  max-height: none;
+  height: 100dvh;
+  border-radius: 0;
+  overscroll-behavior: contain;
+  box-shadow: -10px 0 48px #0f234530;
+}
+dialog::backdrop {
+  background: #0b203e46;
+}
+.sourcePanel article,
+.coverageDrawer article {
+  min-height: 100%;
+  padding: 0 26px max(28px, env(safe-area-inset-bottom));
+}
+.sourceHeading {
+  border-bottom: 1px solid var(--line);
+  padding: 15px 0;
+  margin-bottom: 23px;
+  z-index: 1;
+}
+.sourceHeading button,
+.sourceHeading #close {
+  width: 38px;
+  height: 38px;
+  position: static;
+}
+.coverageDrawer #detail {
+  padding: 0;
+}
+.coverageDrawer .source a {
+  flex: 1;
+}
+.coverageDrawer .source small {
+  max-width: 38%;
+  line-height: 1.5;
+}
+@media (max-width: 1000px) {
+  .workspace {
+    --gap: 14px;
+    --gutter: 22px;
+  }
+  .workspace .metric {
+    padding: 15px 14px;
+    column-gap: 10px;
+  }
+  .workspace .metric i {
+    height: 36px;
+    width: 36px;
+    border-radius: 10px;
+  }
+  .workspace .metric svg.lucide:not(.sourceButton svg) {
+    width: 19px;
+    height: 19px;
+  }
+  .charts > div {
+    padding: 16px;
+  }
+  .workspace .chartline {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .workspace .geo {
+    gap: 16px;
+  }
+}
+@media (max-width: 880px) {
+  .workspace .charts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .charts > div:first-child {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    align-items: center;
+  }
+  .charts > div:first-child h2 {
+    grid-column: 1/-1;
+  }
+  .utilityRing {
+    margin: 12px auto;
+    width: 130px;
+  }
+  .workspace .metric {
+    display: block;
+  }
+  .workspace .metric i {
+    display: none;
+  }
+  .workspace .studygrid:not(.geo) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .workspace .rank {
+    padding: 12px;
+    grid-template-columns: minmax(0, 1fr) repeat(3, 48px);
+  }
+  .workspace .profile {
+    padding: 16px;
+  }
+}
+@media (max-width: 780px) {
+  .workspace {
+    --gap: 12px;
+    --gutter: 16px;
+  }
+  .workspaceBar .workWidth {
+    height: 60px;
+    gap: 14px;
+  }
+  .workspaceBar h1 {
+    font-size: 17px;
+    padding-left: 14px;
+  }
+  .workspaceNav .workWidth {
+    gap: 21px;
+  }
+  .workspaceNav button {
+    min-height: 48px;
+    font-size: 13px;
+  }
+  .workContent {
+    padding-top: 18px;
+  }
+  .asof {
+    font-size: 12px;
+    column-gap: 8px;
+    row-gap: 4px;
+    margin-bottom: 14px;
+  }
+  .asof span + span {
+    padding-left: 8px;
+  }
+  .workspace .metric > span {
+    font-size: 12px;
+  }
+  .workspace .metric strong {
+    font-size: 26px;
+  }
+  .workspace .geo {
+    grid-template-columns: 1fr 1.2fr;
+    padding: 14px;
+  }
+  .workspace .districtlist button {
+    padding: 8px;
+  }
+  .workspace .studygrid:not(.geo) {
+    grid-template-columns: 1fr;
+  }
+  .workspace .studygrid .ranked {
+    max-height: clamp(182px, 32dvh, 300px);
+  }
+  .workspace .ranked.review {
+    max-height: none;
+  }
+  .workspace .reviewrow {
+    padding: 12px;
+    gap: 8px;
+  }
+  .workspace .filters input {
+    flex: 1 0 100%;
+  }
+  .workspace .appChoices,
+  .labColumns {
+    grid-template-columns: 1fr;
+  }
+  .workspace .appChoices > div,
+  .directory,
+  .reviewCard,
+  .workspace .labSheet {
+    padding: 16px;
+  }
+  .workspace .labSheet svg {
+    max-height: 205px;
+  }
+  .workspace .labSheet {
+    gap: 8px;
+  }
+}
+@media (max-width: 620px) {
+  .workspaceBar .workWidth {
+    gap: 10px;
+  }
+  .workspaceBar .brand span,
+  .workspaceNav svg.lucide {
+    display: none;
+  }
+  .workspaceBar .brand img {
+    width: 29px;
+  }
+  .workspaceBar h1 {
+    padding: 0;
+    border: 0;
+    font-size: 17px;
+  }
+  .workspace .backMap {
+    padding: 0 10px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .workspaceNav .workWidth {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .workspaceNav .workWidth:not(:has(button:nth-child(3))) {
+    justify-content: flex-start;
+    gap: 28px;
+  }
+  .workspaceNav button {
+    font-size: 12.5px;
+  }
+  .asof span:first-child {
+    width: 100%;
+  }
+  .asof span:nth-child(2) {
+    padding-left: 0;
+    border: 0;
+  }
+  .asof span {
+    font-size: 11.5px;
+  }
+  .workspace .metrics {
+    gap: 7px;
+    margin-bottom: 16px;
+  }
+  .workspace .metric {
+    padding: 10px;
+  }
+  .workspace .metric > span {
+    font-size: 11.5px;
+    line-height: 1.25;
+  }
+  .workspace .metric strong {
+    font-size: clamp(17px, 5.6vw, 25px);
+    margin-top: 8px;
+  }
+  .workspace .charts {
+    grid-template-columns: 1fr;
+  }
+  .overviewHead .export span {
+    display: none;
+  }
+  .overviewHead .export b {
+    display: block;
+  }
+  .overviewHead .export {
+    padding: 10px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .workspace .segment button {
+    font-size: 12px;
+    padding: 9px 11px;
+  }
+  .workspace .charthead {
+    margin-bottom: 14px;
+  }
+  .workspace .studytime {
+    font-size: 12px;
+    padding: 10px 12px;
+    margin: 8px 0 14px;
+  }
+  .workspace .rank {
+    grid-template-columns: minmax(0, 1fr) repeat(3, 44px);
+    padding: 12px 10px;
+    gap: 4px;
+  }
+  .workspace .geo {
+    grid-template-columns: 1fr;
+  }
+  .workspace .geo svg {
+    height: 245px;
+  }
+  .workspace .reviewrow select {
+    min-width: 160px;
+    max-width: 48%;
+  }
+  .workspace .reviewrow button {
+    text-align: left;
+  }
+  .workspace .reviewrow small {
+    overflow-wrap: anywhere;
+  }
+  .workspace .filters input,
+  .workspace .filters select,
+  .workspace .reviewrow select {
+    font-size: 16px;
+  }
+  .workspace .filters select {
+    max-width: 100%;
+  }
+  .directory .source {
+    flex-wrap: wrap;
+  }
+  .workspace .reviewrow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .workspace .reviewrow select {
+    width: 100%;
+    max-width: none;
+  }
+  .sourcePanel article,
+  .coverageDrawer article {
+    padding-inline: 18px;
+  }
+  .sourceHeading {
+    padding-block: 10px;
+    margin-bottom: 17px;
+  }
+}
+@media (max-width: 500px) {
+  .charts > div:first-child {
+    display: block;
+  }
+  .utilityRing {
+    width: 135px;
+    margin: 17px auto;
+  }
+  .workspace .charts > div {
+    padding: 18px;
+  }
+}
+@media (max-width: 385px) {
+  .workspace {
+    --gutter: 12px;
+  }
+  .workspace .metric {
+    padding: 9px 7px;
+  }
+  .workspace .metric .sourceButton {
+    margin: 0;
+    width: 23px;
+  }
+  .workspaceBar h1 {
+    font-size: 15px;
+  }
+  .workspaceNav button {
+    font-size: 11.5px;
+  }
+  .workspaceBar .workWidth {
+    gap: 6px;
+  }
+  .workspace .segment button {
+    padding: 9px;
+  }
+  .workspace .backMap {
+    padding: 0 7px;
+  }
+}
+@media (max-height: 510px) {
+  .workspaceBar .workWidth {
+    height: 48px;
+  }
+  .workspaceNav button {
+    min-height: 40px;
+  }
+  .workContent {
+    padding-top: 12px;
+  }
+}
+
+a svg.linkArrow.lucide {
+  height: 14px;
+  width: 14px;
+  vertical-align: -2px;
+}
+.workspace .reviewControls {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f4f7fb;
+  padding-block: 6px 12px;
+}
+.reviewControls .filters {
+  margin-bottom: 8px;
+}
+.reviewControls .studytime {
+  margin: 0;
+}
+.workspace .reviewrow {
+  scroll-margin-top: 150px;
+}
+.workspace .reviewrow button {
+  min-height: 28px;
+}
+.workspace .ranked p {
+  padding: 12px;
+}
+.workContent .charthead a {
+  font-size: 13px;
+}
+.workspace .filters {
+  align-items: center;
+}
+@media (max-width: 620px) {
+  .workspace .reviewrow {
+    scroll-margin-top: 200px;
+  }
+  .workspace .reviewControls {
+    padding-top: 8px;
+  }
+  .workspace .reviewControls .studytime {
+    margin-bottom: 0;
+  }
+  .workspace .sourceButton {
+    min-height: 30px;
+  }
+  .workspace .metric .sourceButton {
+    min-height: 24px;
+  }
+}
+@media (max-height: 565px) {
+  .workspace .reviewControls {
+    position: static;
+  }
+  .workspace .reviewrow {
+    scroll-margin-top: 0;
+  }
+}

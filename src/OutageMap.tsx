@@ -3,6 +3,7 @@ import { metricNote, territories, basemap } from "./sourceNotes";
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import {
+  ArrowUpRight,
   ChevronDown,
   Layers,
   MapPin,
@@ -174,6 +175,7 @@ export default function OutageMap({
       if (
         e.key === "/" &&
         document.activeElement !== input.current &&
+        !node.current?.closest("[inert]") &&
         !document.querySelector("dialog[open]")
       ) {
         e.preventDefault();
@@ -330,7 +332,8 @@ export default function OutageMap({
                 : "?map=infrastructure"
             }
           >
-            City Light infrastructure ↗
+            City Light infrastructure{" "}
+            <ArrowUpRight className="linkArrow" aria-hidden />
           </a>
           <div className="sourceRow">
             <label>

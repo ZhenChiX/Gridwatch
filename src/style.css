@@ -578,9 +578,6 @@ dialog {
 dialog::backdrop {
   background: #101f3860;
 }
-#detail {
-  padding: 28px;
-}
 #detail h2 {
   margin: 22px 0 10px;
 }
@@ -589,13 +586,6 @@ dialog::backdrop {
   margin: 16px 0;
   line-height: 1.65;
   font-size: 13px;
-}
-#close {
-  position: absolute;
-  right: 22px;
-  top: 24px;
-  width: 32px;
-  height: 32px;
 }
 .source {
   justify-content: space-between;
@@ -903,14 +893,6 @@ dialog::backdrop {
 .update-note svg {
   color: var(--blue);
 }
-.analytics {
-  width: min(820px, 95vw);
-  max-height: 90dvh;
-}
-#detail p.asof {
-  margin-top: 5px;
-  margin-right: 20px;
-}
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1001,9 +983,6 @@ dialog::backdrop {
     max-width: calc(100vw - 100px);
     bottom: 6px;
   }
-  .analytics #detail {
-    padding: 20px;
-  }
   .charts {
     grid-template-columns: 1fr;
     gap: 0;
@@ -1018,14 +997,7 @@ dialog::backdrop {
   .metrics strong {
     font-size: 21px;
   }
-  #detail p.asof {
-    font-size: 12px;
-  }
 }
-.analytics {
-  width: min(930px, 96vw);
-}
-.studytabs,
 .filters,
 .profilehead,
 .valuepair,
@@ -1033,23 +1005,6 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-.studytabs {
-  border-bottom: 1px solid var(--line);
-  gap: 24px;
-  margin: 12px 0 15px;
-}
-.studytabs button {
-  border-bottom: 3px solid transparent;
-  color: #526782;
-  padding: 11px 1px;
-  font-size: 14px;
-  white-space: nowrap;
-}
-.studytabs [aria-pressed="true"] {
-  color: var(--blue);
-  border-color: var(--blue);
-  font-weight: 650;
 }
 .filters {
   margin: 14px 0;
@@ -1144,11 +1099,6 @@ div.rank {
 .reviewrow button {
   color: var(--blue);
   gap: 4px;
-}
-.analytics h3 {
-  font-size: 16px;
-  letter-spacing: -0.4px;
-  margin: 0;
 }
 .valuepair {
   margin: 14px 0;
@@ -1288,22 +1238,8 @@ div.rank {
     font-size: 12px;
     gap: 3px;
   }
-  .studytabs {
-    gap: 0;
-    justify-content: space-between;
-  }
-  .studytabs button {
-    font-size: 12px;
-  }
   .geo svg {
     height: 240px;
-  }
-  .analytics #detail {
-    padding: 17px 14px;
-  }
-  .analytics #close {
-    top: 12px;
-    right: 12px;
   }
   .filters {
     gap: 6px;
@@ -1350,7 +1286,6 @@ div.rank {
   }
 }
 @media (max-width: 360px) {
-  .studytabs button,
   nav button {
     font-size: 11px;
   }

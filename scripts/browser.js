@@ -61,7 +61,11 @@ try {
   await page.keyboard.press("Enter");
   await source.getByText("Nearby places").waitFor();
   await page.keyboard.press("Escape");
-  assert.ok(await page.locator(".analytics[open]").isVisible());
+  const workspace = page.locator(".workspace:visible");
+  assert.ok(await workspace.isVisible());
+  assert.equal(new URL(page.url()).hash, "#analytics");
+  assert.ok(await page.locator(".mapFrame").evaluate((e) => e.inert));
+  assert.equal(await page.locator("dialog[open]").count(), 0);
   const filePromise = page.waitForEvent("download");
   await page.getByText("Export selected data").click();
   const file = await filePromise;
@@ -71,7 +75,13 @@ try {
     csv.includes("Seattle City Light") && !csv.includes("Tacoma Power"),
   );
   await page.keyboard.press("Escape");
+  await page.getByText("Select all").waitFor();
+  assert.deepEqual(await stats(), ["1,286", "358"]);
   await page.getByText("Select all").click();
+  await page.getByText("Analytics", { exact: true }).click();
+  await page.screenshot({ path: "artifacts/analytics.png" });
+  await workspace.getByRole("button", { name: "Back to map" }).click();
+  await page.locator("#coverage").waitFor();
   const press = async (name) =>
     page.getByRole("button", { name, exact: true }).first().click();
   await press("Area study");
@@ -86,6 +96,7 @@ try {
   await page.locator(".districtlist button").first().click();
   await page.screenshot({ path: "artifacts/districts.png" });
   await press("GIS review");
+  assert.equal(new URL(page.url()).hash, "#gis-review");
   await page.getByLabel("Review place").fill("Pinehurst");
   await page.getByLabel("Review Pinehurst").selectOption("Check cause");
   const exported = page.waitForEvent("download");
@@ -99,6 +110,13 @@ try {
   await page.locator(".popup").last().waitFor();
   await page.locator("#coverage").click();
   await page.getByText("How to read this map").waitFor();
+  const drawer = page.locator(".coverageDrawer[open]");
+  assert.ok(
+    await drawer.evaluate(
+      (d) => d.getBoundingClientRect().right === innerWidth,
+    ),
+  );
+  await page.screenshot({ path: "artifacts/coverage.png" });
   await page.locator("#close").click();
   await page.locator("#layers").click();
   await page.getByLabel("Utility territories (archived)").check();
@@ -119,16 +137,24 @@ try {
   await page.screenshot({ path: "artifacts/phone-study.png" });
   for (const tab of ["Districts", "GIS review", "Overview"]) {
     await page
-      .locator("dialog")
+      .locator(".workspace:visible")
       .getByRole("button", { name: tab, exact: true })
       .click();
     assert.ok(
       await page
-        .locator("dialog")
+        .locator(".workspace:visible")
         .evaluate((d) => d.scrollWidth <= d.clientWidth),
     );
   }
-  await page.keyboard.press("Escape");
+  await page
+    .locator(".workScroll")
+    .evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await workspace.locator(".workspaceNav").getByText("GIS review").click();
+  assert.equal(
+    await page.locator(".workScroll").evaluate((el) => el.scrollTop),
+    0,
+  );
+  await page.goBack();
   await page.locator("#mobile").click();
   await page.locator(".record").first().click();
   await page.locator(".popup").last().waitFor();
@@ -234,10 +260,14 @@ try {
   await page.getByText(/UVM canopy coverage · 2021/).waitFor();
   assert.equal(await page.locator(".leaflet-district-pane path").count(), 7);
   await page.locator(".infraActions button").first().click();
+  assert.equal(new URL(page.url()).hash, "#review-lab");
   assert.ok(await page.getByText("Accept 40 ft").isDisabled());
   await press("Hold for review");
   await page.getByLabel(/D02 · Approved/).check();
   await press("Accept 40 ft");
+  await press("GIS tools");
+  await page.getByText("Layer directory").waitFor();
+  await press("Review lab");
   await press("Restore R01");
   const logDownload = page.waitForEvent("download");
   await press("Export log");
@@ -275,6 +305,15 @@ try {
       "header overflow at " + width,
     );
   }
+  assert.deepEqual(errors, []);
+  await page.goto(server.resolvedUrls.local[0] + "?view=archive#districts", {
+    waitUntil: "domcontentloaded",
+  });
+  await workspace.getByText("Tree canopy", { exact: true }).waitFor();
+  await press("Back to map");
+  await page.locator("#coverage").waitFor();
+  assert.equal(new URL(page.url()).hash, "");
+  assert.deepEqual(await stats(), ["1,638", "453"]);
   assert.deepEqual(errors, []);
   console.log("Browser checks passed");
 } finally {

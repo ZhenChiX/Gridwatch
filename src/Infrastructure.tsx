@@ -34,7 +34,8 @@ import {
   type Collection,
   type Source,
 } from "./layerCatalog";
-import { ToolsDialog } from "./ToolsDialog";
+import { ToolsPage } from "./ToolsPage";
+import { useWorkspace, toolPages } from "./Workspace";
 
 type Loaded = {
   status: "loading" | "error" | "dense" | "ready";
@@ -136,7 +137,7 @@ function popup(id: Source, p: Record<string, unknown>, checked: number) {
   a.href = arcItem(id);
   a.target = "_blank";
   a.rel = "noopener";
-  a.textContent = "Source in ArcGIS ↗";
+  a.textContent = "Source in ArcGIS";
   box.append(a);
   return box;
 }
@@ -401,16 +402,10 @@ export default function Infrastructure() {
     params.get("theme") === "canopy" ? "canopy" : "overhead",
   );
   const [drawer, setDrawer] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [tab, setTab] = useState<"guide" | "lab">("guide");
+  const workspace = useWorkspace(toolPages);
   const [revision, refresh] = useState(0);
   const [tileError, setTileError] = useState(false);
   const detail = zoom >= detailZoom;
-  function tools(next: typeof tab) {
-    setTab(next);
-    dialog.current?.showModal();
-    dialog.current?.scrollTo(0, 0);
-  }
   function goTo(p: typeof start) {
     setPlace(p[0]);
     streetView(map!, p);
@@ -476,249 +471,254 @@ export default function Infrastructure() {
   }, [map, detail, theme]);
 
   return (
-    <div className="infra">
-      <header>
-        <div className="brand">
-          <img src="./bolt.svg" alt="" />
-          Gridwatch
-        </div>
-        <nav>
-          <a href={archive ? "?view=archive" : "./"}>
-            <MapIcon />
-            Outage map
-          </a>
-          <button
-            className="active"
-            aria-current="page"
-            onClick={() => {
-              if (matchMedia("(max-width:780px)").matches) setDrawer(true);
-              else goTo(start);
-            }}
-          >
-            <Layers />
-            Infrastructure
-          </button>
-        </nav>
-        <div className="infraActions">
-          <button onClick={() => tools("lab")}>
-            <ClipboardCheck />
-            Review lab
-          </button>
-          <button onClick={() => tools("guide")}>
-            <BookOpen />
-            GIS tools
-          </button>
-        </div>
-      </header>
-      <main className={drawer ? "panel" : ""}>
-        <aside>
-          <div className="infraTop">
-            <div className="sectionTitle">
-              <h1>Seattle City Light</h1>
-              <button
-                className="closeLayer"
-                onClick={() => setDrawer(false)}
-                aria-label="Close layers"
-              >
-                <X />
-              </button>
-            </div>
-            <p>Public infrastructure · Planning reference</p>
-            <div className="segment">
-              <button
-                aria-pressed={detail}
-                onClick={() => goTo(neighborhoods.find((p) => p[0] === place)!)}
-              >
-                Street detail
-              </button>
-              <button
-                aria-pressed={!detail}
-                onClick={() => {
-                  cityView(map!);
-                  setDrawer(false);
-                }}
-              >
-                City overview
-              </button>
-            </div>
+    <>
+      {" "}
+      <div className="infra mapFrame" inert={!!workspace.page}>
+        <header>
+          <div className="brand">
+            <img src="./bolt.svg" alt="" />
+            Gridwatch
           </div>
-          <div className="layerHeading">
-            <h2>Map layers</h2>
+          <nav>
+            <a href={archive ? "?view=archive" : "./"}>
+              <MapIcon />
+              Outage map
+            </a>
             <button
+              className="active"
+              aria-current="page"
               onClick={() => {
-                map?.closePopup();
-                refresh((n) => n + 1);
+                if (matchMedia("(max-width:780px)").matches) setDrawer(true);
+                else goTo(start);
               }}
-              title="Reload visible ArcGIS layers"
             >
-              <RefreshCw />
-              Reload
+              <Layers />
+              Infrastructure
             </button>
-          </div>
-          <p className="layerHelp">
-            {detail
-              ? "Counts cover the map window. Select a symbol to filter or an info icon for sources and dates."
-              : "Districts use 2016 boundaries. Select a district on the map to see both measures."}
-          </p>
-          {!detail && (
-            <div className="infraRow">
-              <div className="sourceRow">
-                <label className="themeSelect">
-                  District shading
-                  <select
-                    value={theme}
-                    onChange={(e) => {
-                      map?.closePopup();
-                      setTheme(e.target.value as Theme);
-                    }}
-                  >
-                    <option value="overhead">Overhead share</option>
-                    <option value="canopy">Tree canopy</option>
-                    <option value="none">None</option>
-                  </select>
-                </label>
-                <SourceInfo
-                  note={districtNote(theme === "none" ? "both" : theme)}
-                />
-              </div>
-              {theme !== "none" && (
-                <>
-                  <div className="shades">
-                    {(theme === "overhead"
-                      ? [0, 60, 70, 80]
-                      : [0, 25, 30, 33]
-                    ).map((n, i, arr) => (
-                      <span key={n}>
-                        <i style={{ background: districtColor(n, theme) }} />
-                        {i === 0
-                          ? "<" + arr[1]
-                          : i === arr.length - 1
-                            ? "≥" + n
-                            : n + "–<" + arr[i + 1]}
-                        %
-                      </span>
-                    ))}
-                  </div>
-                  <small>
-                    {theme === "overhead"
-                      ? "Share of counted segments · Dec 2026. Features can cross boundaries."
-                      : "Seattle / UVM canopy coverage · 2021. Trees may be far from lines."}
-                  </small>
-                </>
-              )}
-            </div>
-          )}
-          {map &&
-            [...street, ...city].map((id) => (
-              <LayerRow
-                key={id}
-                id={id}
-                map={map}
-                refresh={revision}
-                initial={id !== "repairs"}
-                scope={
-                  catalog[id].kind === "Polygon"
-                    ? detail
-                      ? ""
-                      : "city"
-                    : detail
-                      ? bounds
-                      : ""
-                }
-              />
-            ))}
-          <div className="infraResources">
-            <button onClick={() => tools("lab")}>
+          </nav>
+          <div className="infraActions">
+            <button onClick={() => workspace.go("review-lab")}>
               <ClipboardCheck />
-              Practice a GIS correction <ChevronRight />
+              Review lab
             </button>
-            <a href={guide} target="_blank" rel="noopener">
+            <button onClick={() => workspace.go("gis-tools")}>
               <BookOpen />
-              Infrastructure field guide · PDF <ArrowUpRight />
-            </a>
-            <p>
-              Approximate locations only. Never use for digging, switching or
-              outage diagnosis.{" "}
-              <a href="./SCL-NOTICE.txt" target="_blank" rel="noopener">
-                City Light notice
-              </a>
-            </p>
+              GIS tools
+            </button>
           </div>
-        </aside>
-        <div id="stage">
-          <div
-            ref={node}
-            id="map"
-            aria-label="Seattle City Light public infrastructure layers"
-          />
-          <div id="toolbar">
-            <label className="floating jumpPlace">
-              <MapPin />
-              <select
-                value=""
-                aria-label="Jump to neighborhood"
-                onChange={(e) =>
-                  goTo(neighborhoods.find((p) => p[0] === e.target.value)!)
+        </header>
+        <main className={drawer ? "panel" : ""}>
+          <aside>
+            <div className="infraTop">
+              <div className="sectionTitle">
+                <h1>Seattle City Light</h1>
+                <button
+                  className="closeLayer"
+                  onClick={() => setDrawer(false)}
+                  aria-label="Close layers"
+                >
+                  <X />
+                </button>
+              </div>
+              <p>Public infrastructure · Planning reference</p>
+              <div className="segment">
+                <button
+                  aria-pressed={detail}
+                  onClick={() =>
+                    goTo(neighborhoods.find((p) => p[0] === place)!)
+                  }
+                >
+                  Street detail
+                </button>
+                <button
+                  aria-pressed={!detail}
+                  onClick={() => {
+                    cityView(map!);
+                    setDrawer(false);
+                  }}
+                >
+                  City overview
+                </button>
+              </div>
+            </div>
+            <div className="layerHeading">
+              <h2>Map layers</h2>
+              <button
+                onClick={() => {
+                  map?.closePopup();
+                  refresh((n) => n + 1);
+                }}
+                title="Reload visible ArcGIS layers"
+              >
+                <RefreshCw />
+                Reload
+              </button>
+            </div>
+            <p className="layerHelp">
+              {detail
+                ? "Counts cover the map window. Select a symbol to filter or an info icon for sources and dates."
+                : "Districts use 2016 boundaries. Select a district on the map to see both measures."}
+            </p>
+            {!detail && (
+              <div className="infraRow">
+                <div className="sourceRow">
+                  <label className="themeSelect">
+                    District shading
+                    <select
+                      value={theme}
+                      onChange={(e) => {
+                        map?.closePopup();
+                        setTheme(e.target.value as Theme);
+                      }}
+                    >
+                      <option value="overhead">Overhead share</option>
+                      <option value="canopy">Tree canopy</option>
+                      <option value="none">None</option>
+                    </select>
+                  </label>
+                  <SourceInfo
+                    note={districtNote(theme === "none" ? "both" : theme)}
+                  />
+                </div>
+                {theme !== "none" && (
+                  <>
+                    <div className="shades">
+                      {(theme === "overhead"
+                        ? [0, 60, 70, 80]
+                        : [0, 25, 30, 33]
+                      ).map((n, i, arr) => (
+                        <span key={n}>
+                          <i style={{ background: districtColor(n, theme) }} />
+                          {i === 0
+                            ? "<" + arr[1]
+                            : i === arr.length - 1
+                              ? "≥" + n
+                              : n + "–<" + arr[i + 1]}
+                          %
+                        </span>
+                      ))}
+                    </div>
+                    <small>
+                      {theme === "overhead"
+                        ? "Share of counted segments · Dec 2026. Features can cross boundaries."
+                        : "Seattle / UVM canopy coverage · 2021. Trees may be far from lines."}
+                    </small>
+                  </>
+                )}
+              </div>
+            )}
+            {map &&
+              [...street, ...city].map((id) => (
+                <LayerRow
+                  key={id}
+                  id={id}
+                  map={map}
+                  refresh={revision}
+                  initial={id !== "repairs"}
+                  scope={
+                    catalog[id].kind === "Polygon"
+                      ? detail
+                        ? ""
+                        : "city"
+                      : detail
+                        ? bounds
+                        : ""
+                  }
+                />
+              ))}
+            <div className="infraResources">
+              <button onClick={() => workspace.go("review-lab")}>
+                <ClipboardCheck />
+                Practice a GIS correction <ChevronRight />
+              </button>
+              <a href={guide} target="_blank" rel="noopener">
+                <BookOpen />
+                Infrastructure field guide · PDF <ArrowUpRight />
+              </a>
+              <p>
+                Approximate locations only. Never use for digging, switching or
+                outage diagnosis.{" "}
+                <a href="./SCL-NOTICE.txt" target="_blank" rel="noopener">
+                  City Light notice
+                </a>
+              </p>
+            </div>
+          </aside>
+          <div id="stage">
+            <div
+              ref={node}
+              id="map"
+              aria-label="Seattle City Light public infrastructure layers"
+            />
+            <div id="toolbar">
+              <label className="floating jumpPlace">
+                <MapPin />
+                <select
+                  value=""
+                  aria-label="Jump to neighborhood"
+                  onChange={(e) =>
+                    goTo(neighborhoods.find((p) => p[0] === e.target.value)!)
+                  }
+                >
+                  <option value="" disabled>
+                    Jump to neighborhood
+                  </option>
+                  {neighborhoods.map(([n]) => (
+                    <option key={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+              <button
+                className="floating changeScale"
+                onClick={() =>
+                  detail ? cityView(map!) : map!.setZoom(17, { animate: false })
                 }
               >
-                <option value="" disabled>
-                  Jump to neighborhood
-                </option>
-                {neighborhoods.map(([n]) => (
-                  <option key={n}>{n}</option>
-                ))}
-              </select>
-            </label>
-            <button
-              className="floating changeScale"
-              onClick={() =>
-                detail ? cityView(map!) : map!.setZoom(17, { animate: false })
-              }
-            >
-              <Scan />
-              {detail ? "City overview" : "Zoom to detail"}
-            </button>
-          </div>
-          {tileError && (
-            <div className="warning">Some basemap tiles are unavailable.</div>
-          )}
-          <div className="tools">
-            <button
-              className="floating"
-              aria-label="Reset infrastructure map"
-              onClick={() => goTo(start)}
-            >
-              <Scan />
-            </button>
-            <div className="floating">
-              <button aria-label="Zoom in" onClick={() => map?.zoomIn()}>
-                <Plus />
-              </button>
-              <button aria-label="Zoom out" onClick={() => map?.zoomOut()}>
-                <Minus />
+                <Scan />
+                {detail ? "City overview" : "Zoom to detail"}
               </button>
             </div>
+            {tileError && (
+              <div className="warning">Some basemap tiles are unavailable.</div>
+            )}
+            <div className="tools">
+              <button
+                className="floating"
+                aria-label="Reset infrastructure map"
+                onClick={() => goTo(start)}
+              >
+                <Scan />
+              </button>
+              <div className="floating">
+                <button aria-label="Zoom in" onClick={() => map?.zoomIn()}>
+                  <Plus />
+                </button>
+                <button aria-label="Zoom out" onClick={() => map?.zoomOut()}>
+                  <Minus />
+                </button>
+              </div>
+            </div>
+            <div className="layerStatus" role="status">
+              <span>Loading layers…</span>
+              <span>Some layers are missing. Open layers for details.</span>
+            </div>
+            <div className="infraCredit">
+              © City of Seattle ·{" "}
+              <a href="./SCL-NOTICE.txt" target="_blank" rel="noopener">
+                Source notice
+              </a>
+            </div>
+            <button
+              className="floating layerDrawer"
+              onClick={() => setDrawer(true)}
+            >
+              <Layers />
+              Layers & counts
+            </button>
           </div>
-          <div className="layerStatus" role="status">
-            <span>Loading layers…</span>
-            <span>Some layers are missing. Open layers for details.</span>
-          </div>
-          <div className="infraCredit">
-            © City of Seattle ·{" "}
-            <a href="./SCL-NOTICE.txt" target="_blank" rel="noopener">
-              Source notice
-            </a>
-          </div>
-          <button
-            className="floating layerDrawer"
-            onClick={() => setDrawer(true)}
-          >
-            <Layers />
-            Layers & counts
-          </button>
-        </div>
-      </main>
-      <ToolsDialog dialog={dialog} tab={tab} setTab={setTab} />
-    </div>
+        </main>
+      </div>
+      <ToolsPage {...workspace} />
+    </>
   );
 }

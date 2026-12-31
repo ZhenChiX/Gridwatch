@@ -31,7 +31,7 @@ const pct = (n: number) => n.toFixed(1) + "%";
 const signed = (n: number) => (n > 0 ? "+" + fmt(n) : fmt(n));
 const notice = (
   <a href="./SCL-NOTICE.txt" target="_blank" rel="noopener">
-    City Light data notice ↗
+    City Light data notice <ArrowUpRight className="linkArrow" aria-hidden />
   </a>
 );
 const methodology = (
@@ -40,7 +40,7 @@ const methodology = (
     target="_blank"
     rel="noopener"
   >
-    Sources & methods ↗
+    Sources & methods <ArrowUpRight className="linkArrow" aria-hidden />
   </a>
 );
 const categories = [
@@ -307,7 +307,8 @@ export function Districts() {
             (archive ? "&view=archive" : "")
           }
         >
-          View districts on map ↗
+          View districts on map{" "}
+          <ArrowUpRight className="linkArrow" aria-hidden />
         </a>
       </div>
       <div className="studygrid geo">
@@ -397,7 +398,8 @@ export function Districts() {
           target="_blank"
           rel="noopener"
         >
-          Lake Forest Park outage history ↗
+          Lake Forest Park outage history{" "}
+          <ArrowUpRight className="linkArrow" aria-hidden />
         </a>
       </p>
     </>
@@ -440,35 +442,38 @@ export function Review({
   }
   return (
     <>
-      <div className="filters">
-        <input
-          type="search"
-          placeholder="Find a place"
-          aria-label="Review place"
-          value={query}
-          onChange={(e) => search(e.target.value)}
-        />
-        <CauseFilter value={cause} change={setCause} />
-        <button
-          className="export"
-          disabled={!areas.length}
-          onClick={exportFile}
-        >
-          <Download />
-          GeoJSON
-        </button>
-      </div>
-      <div className="studytime">
-        <SourceInfo note={metricNote("review", checked, archive)} />{" "}
-        {rows.length ? (
-          <>
-            {areas.length} places · {fmt(sum(matches).reports)} reports ·{" "}
-            {fmt(unresolved)} with unresolved causes ·{" "}
-            {areas.filter((a) => flags[a.name]).length} flagged
-          </>
-        ) : (
-          empty
-        )}
+      <div className="reviewControls">
+        {" "}
+        <div className="filters">
+          <input
+            type="search"
+            placeholder="Find a place"
+            aria-label="Review place"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+          />
+          <CauseFilter value={cause} change={setCause} />
+          <button
+            className="export"
+            disabled={!areas.length}
+            onClick={exportFile}
+          >
+            <Download />
+            GeoJSON
+          </button>
+        </div>
+        <div className="studytime">
+          <SourceInfo note={metricNote("review", checked, archive)} />{" "}
+          {rows.length ? (
+            <>
+              {areas.length} places · {fmt(sum(matches).reports)} reports ·{" "}
+              {fmt(unresolved)} with unresolved causes ·{" "}
+              {areas.filter((a) => flags[a.name]).length} flagged
+            </>
+          ) : (
+            empty
+          )}
+        </div>
       </div>
       <div className="ranked review">
         {areas.map((a) => (
@@ -503,9 +508,8 @@ export function Review({
         Flag a place for follow-up, then export matching rows as one point per
         place for QGIS or ArcGIS. All coordinates are approximate place labels.
         The map opens with all selected causes. Flags apply to the place across
-        causes and reset on closing or reopening the panel, a new collection,
-        utility selection or leaving this tab. No edits are sent to utilities.{" "}
-        {methodology}
+        causes and reset when you leave GIS review, change utilities or receive
+        a new collection. No edits are sent to utilities. {methodology}
       </p>
     </>
   );

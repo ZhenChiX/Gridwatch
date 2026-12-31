@@ -322,15 +322,6 @@
 .layerDrawer {
   display: none;
 }
-.gisDialog {
-  width: min(756px, 94vw);
-}
-.gisDialog .source {
-  flex-wrap: wrap;
-}
-.gisDialog .source div {
-  white-space: nowrap;
-}
 .appChoices,
 .labSheet {
   display: grid;
@@ -342,12 +333,6 @@
   background: #f1f6ff;
   border-radius: 10px;
   padding: 15px;
-}
-#detail .appChoices h2 {
-  margin: 0;
-}
-#detail .appChoices p {
-  margin: 8px 0;
 }
 .appChoices a,
 .fullGuide {
@@ -560,9 +545,6 @@
   }
   .labSheet {
     gap: 0;
-  }
-  .infra .gisDialog {
-    max-height: 88dvh;
   }
 }
 @media (max-width: 540px) {

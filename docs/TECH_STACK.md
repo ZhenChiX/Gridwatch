@@ -1,4 +1,4 @@
-# Technology and architecture · v0.4.1
+# Technology and architecture · v0.4.2
 
 ## Decisions
 
@@ -36,7 +36,7 @@ flowchart LR
   C --> R[Review flags and GeoJSON]
 ```
 
-The browser validates each current file or the bundled example. It merges selected rows by place for the sidebar, groups close screen points for display and always calculates totals from the underlying selected rows. Markers are anchored at the most affected place in each group. A grouped marker can move when the user filters utilities. The Analytics dialog retains the utility and cause dimensions for export.
+The browser validates each current file or the bundled example. It merges selected rows by place for the sidebar, groups close screen points for display and always calculates totals from the underlying selected rows. Markers are anchored at the most affected place in each group. A grouped marker can move when the user filters utilities. The Analytics page retains the utility and cause dimensions for export.
 
 The basemap requires an internet connection and sends tile requests for the visible extent to Esri. Place searches and CSV generation stay in the browser. The browser needs no application account and stores the latest result in memory. The shared collector contacts the utilities independently of page views.
 
@@ -46,8 +46,9 @@ The basemap requires an internet connection and sends tile requests for the visi
 | --- | --- |
 | `src/SourceInfo.tsx`, `src/sourceNotes.ts` | Shared hover and keyboard summaries, source panels and on-demand publisher metadata. See [time definitions](UPDATES.md#source-panels). |
 | `src/Infrastructure.tsx`, `src/layerCatalog.ts` | Scale switching, bounded ArcGIS reads, validation, legends, feature pop-ups and district shading |
-| `src/ToolsDialog.tsx`, `src/reviewLab.ts` | ArcGIS handoff, synthetic correction exercise and audit export |
+| `src/ToolsPage.tsx`, `src/reviewLab.ts` | ArcGIS handoff, synthetic correction exercise and audit export |
 | `src/main.tsx` | Selection, sidebar, source notes and navigation |
+| `src/Workspace.tsx`, `src/workspace.css` | Full-page layout, hash navigation, map return and responsive source drawers |
 | `src/Analytics.tsx` | Filtered counts, comparisons and CSV export |
 | `scripts/collect.js`, `src/collector.ts` | Scheduled ArcGIS and vector tile reads, deduplication and aggregation |
 | `src/live.ts`, `src/useReports.ts` | File validation, polling, expiry and archive selection |
@@ -66,6 +67,12 @@ The basemap requires an internet connection and sends tile requests for the visi
 - `src/study.ts` consumes observations without network or storage dependencies. It applies coverage and cause rules, joins label points to historical districts and creates GIS review exports. `src/AreaTools.tsx` renders these results. `tests/study.test.js` covers comparison, weather, spatial matching, retention and export.
 - A future adapter can replace the file fetch in `src/useReports.ts` with a versioned API, validate the response and pass the same observation list to the views. Preserve ordering, UTC units, the unavailable versus zero distinction, place index version and layer dates. Never mix archived and live observations.
 - Static layers are rebuilt by `scripts/canopy.js` and `scripts/district-lines.js`. See the [method and Seattle notice](RESEARCH.md#computation-and-limits) before redistributing. The mini-map displays projected district rings in SVG with the same selection available through buttons.
+
+## Page navigation
+
+The map query parameters still select the outage or infrastructure map and archive mode. Hashes identify the active section on each map. Opening a workspace from the map adds a single history entry. Moving between sections updates that entry so browser Back returns to the map. The Back to map control also works for a direct link with no prior map entry. No hosting rewrites are required.
+
+Leaflet stays mounted and sized while the map is hidden and inert. This retains map position, utility selections and layer settings within the tab. Links do not serialize these settings or review flags. Source and coverage details use native dialogs aligned to the right edge on desktop and the full screen on narrow phones. They return focus to the prior control on dismissal.
 
 ## Hosting
 

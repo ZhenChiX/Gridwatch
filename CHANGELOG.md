@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.4.2 · 2026-12-31
+
+- Gave analytics and infrastructure tools full-page views with direct links, persistent section navigation and a return to the existing map.
+- Reorganized the same measurements into responsive summaries and charts. Added a visual breakdown of the selected utility totals.
+- Moved coverage and source notes to right-side drawers that expand on phones. Kept the GIS review controls accessible while scrolling.
+- Extended browser checks for navigation, archive links, source details and retained map state.
+
 ## 0.4.1 · 2026-12-31
 
 - Added hover and keyboard summaries plus accessible source panels to outage, infrastructure and analysis views. Each panel provides data links, processing steps, dates and interpretation limits.

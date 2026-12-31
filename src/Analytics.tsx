@@ -1,7 +1,16 @@
 import { SourceInfo } from "./SourceInfo";
 import { metricNote } from "./sourceNotes";
 import { useState } from "react";
-import { Download } from "lucide-react";
+import {
+  Download,
+  Users,
+  Zap,
+  MapPin,
+  Clock3,
+  ChartNoAxesColumn,
+  Activity,
+  MapPinned,
+} from "lucide-react";
 import {
   csv,
   fmt,
@@ -15,6 +24,7 @@ import {
 import { archive } from "./useReports";
 
 import { Study, Districts, Review } from "./AreaTools";
+import type { analyticsPages } from "./Workspace";
 import type { Observation } from "./history";
 type Metric = "affected" | "reports";
 type Entry = { name: string; value: number; color?: string };
@@ -43,6 +53,46 @@ function Bars({ items, total }: { items: Entry[]; total: number }) {
     </div>
   );
 }
+function UtilityRing({
+  entries,
+  count,
+  metric,
+}: {
+  entries: Entry[];
+  count: number;
+  metric: Metric;
+}) {
+  let offset = 0;
+  return (
+    <div className="utilityRing" aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        {entries.map(({ name, value, color }) => {
+          const share = (100 * value) / count;
+          const segment = (
+            <circle
+              key={name}
+              cx="60"
+              cy="60"
+              r="52"
+              pathLength="100"
+              fill="none"
+              stroke={color}
+              strokeWidth="14"
+              strokeDasharray={share + " 100"}
+              strokeDashoffset={-offset}
+            />
+          );
+          offset += share;
+          return segment;
+        })}
+      </svg>
+      <div>
+        {fmt(count)}
+        <small>{metric === "affected" ? "Customers" : "Reports"}</small>
+      </div>
+    </div>
+  );
+}
 function download(rows: Row[], checked: number) {
   const url = URL.createObjectURL(
     new Blob([csv(rows)], { type: "text/csv;charset=utf-8" }),
@@ -64,7 +114,7 @@ type Props = {
   empty: string;
   observations: Observation[];
   locate: (area: Area) => void;
-  start: "Overview" | "Area study";
+  page: (typeof analyticsPages)[number];
 };
 export default function Analytics({
   rows,
@@ -74,9 +124,8 @@ export default function Analytics({
   empty,
   observations,
   locate,
-  start,
+  page,
 }: Props) {
-  const [tab, show] = useState<string>(start);
   const [metric, setMetric] = useState<Metric>("affected");
   const total = sum(rows),
     areas = groupByPlace(rows);
@@ -92,28 +141,26 @@ export default function Analytics({
   const byPlace = areas.map((a) => ({ name: a.name, value: a[metric] }));
   const byCause = Array.from(causes, ([name, value]) => ({ name, value }));
   const descending = (a: Entry, b: Entry) => b.value - a.value;
+  byProvider.sort(descending);
   return (
-    <>
-      <h1>Outage analytics</h1>
-      <div className="studytabs">
-        {["Overview", "Area study", "Districts", "GIS review"].map((t) => (
-          <button aria-pressed={t === tab} onClick={() => show(t)} key={t}>
-            {t}
-          </button>
-        ))}
-      </div>
-      {tab !== "Districts" && (
-        <p className="asof">
-          {label} ·{" "}
-          {archive ? "Fixed historical example" : "Scheduled every 15 min"} ·{" "}
-          {included.length} of 3 feeds selected and reporting
-        </p>
+    <div className="analysisPage">
+      {page !== "districts" && (
+        <div className="asof">
+          <span>
+            <Clock3 />
+            {label}
+          </span>
+          <span>
+            {archive ? "Fixed historical example" : "Scheduled every 15 min"}
+          </span>
+          <span>{included.length} of 3 feeds selected and reporting</span>
+        </div>
       )}
-      {tab === "Area study" ? (
+      {page === "area-study" ? (
         <Study {...{ rows, observations, locate, included, empty }} />
-      ) : tab === "Districts" ? (
+      ) : page === "districts" ? (
         <Districts />
-      ) : tab === "GIS review" ? (
+      ) : page === "gis-review" ? (
         <Review
           key={checked + included.join()}
           {...{ rows, checked, locate, empty }}
@@ -123,12 +170,15 @@ export default function Analytics({
           <div className="metrics">
             {(
               [
-                ["Est. affected", total.affected, "affected"],
-                ["Outage reports", total.reports, "reports"],
-                ["Nearby places", areas.length, "places"],
+                ["Est. affected", total.affected, "affected", Users],
+                ["Outage reports", total.reports, "reports", Zap],
+                ["Nearby places", areas.length, "places", MapPin],
               ] as const
-            ).map(([name, n, key]) => (
-              <div key={name}>
+            ).map(([name, n, key, Icon]) => (
+              <div key={name} className={"metric " + key}>
+                <i>
+                  <Icon />
+                </i>
                 <span>
                   {name}
                   <SourceInfo note={metricNote(key, checked, archive)} />
@@ -139,7 +189,7 @@ export default function Analytics({
           </div>
           {rows.length ? (
             <>
-              <div className="charthead">
+              <div className="charthead overviewHead">
                 <div className="segment" aria-label="Chart measure">
                   {(["affected", "reports"] as const).map((m) => (
                     <button
@@ -156,18 +206,37 @@ export default function Analytics({
                   onClick={() => download(rows, checked)}
                 >
                   <Download />
-                  Export selected data (.csv)
+                  <span>Export selected data (.csv)</span>
+                  <b>Export CSV</b>
                 </button>
               </div>
               <div className="charts">
                 <div>
-                  <h2>By utility</h2>
-                  <Bars items={byProvider.sort(descending)} total={count} />
-                  <h2>Reported causes</h2>
+                  <h2>
+                    <ChartNoAxesColumn />
+                    By utility
+                  </h2>
+                  {count > 0 && (
+                    <UtilityRing
+                      entries={byProvider}
+                      count={count}
+                      metric={metric}
+                    />
+                  )}
+                  <Bars items={byProvider} total={count} />
+                </div>
+                <div>
+                  <h2>
+                    <Activity />
+                    Reported causes
+                  </h2>
                   <Bars items={byCause.sort(descending)} total={count} />
                 </div>
                 <div>
-                  <h2>Top nearby places</h2>
+                  <h2>
+                    <MapPinned />
+                    Top nearby places
+                  </h2>
                   <Bars
                     items={byPlace.sort(descending).slice(0, 7)}
                     total={count}
@@ -176,7 +245,10 @@ export default function Analytics({
               </div>
             </>
           ) : (
-            <p>{empty}</p>
+            <div className="emptyPanel">
+              <p>{empty}</p>
+              {!archive && <a href="?view=archive#analytics">View archive</a>}
+            </div>
           )}
           <p>
             Charts follow the map’s utility filters. Percentages use the
@@ -185,6 +257,6 @@ export default function Analytics({
           </p>
         </>
       )}
-    </>
+    </div>
   );
 }
