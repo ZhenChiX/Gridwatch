@@ -918,3 +918,22 @@ a svg.linkArrow.lucide {
     scroll-margin-top: 0;
   }
 }
+@media (max-width: 800px) {
+  .workspaceNav .workWidth:has(button:nth-child(6)) {
+    gap: 6px;
+    justify-content: space-between;
+  }
+  .workspaceNav .workWidth:has(button:nth-child(6)) svg.lucide {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .workspaceNav .workWidth:has(button:nth-child(6)) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+  .workspaceNav .workWidth:has(button:nth-child(6)) button {
+    min-height: 35px;
+  }
+}

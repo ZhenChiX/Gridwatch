@@ -1300,3 +1300,74 @@ div.rank {
     width: 21px;
   }
 }
+
+.collectionHealth {
+  margin: 14px 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f4f7fc;
+}
+.no-feed,
+.collectionHealth {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #425674;
+}
+.no-feed strong,
+.collectionHealth strong {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 15px;
+  color: #17243a;
+  margin-bottom: 6px;
+}
+.no-feed strong svg {
+  color: #b25a08;
+}
+.deliveryState {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #d6e0ef;
+}
+.healthActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 12px;
+  color: var(--blue);
+  font-size: 12px;
+}
+.healthActions button {
+  min-height: 36px;
+}
+.retryFile {
+  padding: 6px 10px;
+  border: 1px solid #c7d9f9;
+  border-radius: 7px;
+  background: white;
+}
+.retryFile svg.lucide {
+  width: 14px;
+  height: 14px;
+}
+.retryFile:disabled {
+  color: #586b84;
+  cursor: default;
+}
+.retryFile:enabled:hover {
+  background: #edf3ff;
+}
+@media (min-width: 781px) {
+  .no-feed {
+    left: calc(50% + clamp(176px, 14vw, 205px));
+  }
+}
+@media (max-height: 500px) {
+  .no-feed {
+    top: 20%;
+    max-height: 68%;
+    overflow: auto;
+  }
+}

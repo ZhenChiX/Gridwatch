@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.4.6 · 2027-01-01
+
+- Separate delivery failures, late collections and unavailable providers. Preserve the 45-minute expiry rule. Allow a manual recheck of the shared file.
+- Record provider timings, sanitized diagnostics and rate-limit cooldowns. Skip clustered collections. Publish all-provider failures before flagging the workflow.
+- Add a [status page](https://zhenchix.github.io/Gridwatch/#status), a rolling 24-hour log, CSV export and a standalone freshness check. [Operational notes](docs/MONITORING.md)
+
 ## 0.4.5 · 2027-01-01
 
 - Added a neighborhood brief with a north-up locator, a matching table and utility subtotals. Open one from a place popup or the analytics workspace.

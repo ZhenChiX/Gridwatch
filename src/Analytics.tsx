@@ -151,7 +151,7 @@ export default function Analytics({
             {label}
           </span>
           <span>
-            {archive ? "Fixed historical example" : "Scheduled every 15 min"}
+            {archive ? "Fixed historical example" : "15 min collection target"}
           </span>
           <span>{included.length} of 3 feeds selected and reporting</span>
         </div>

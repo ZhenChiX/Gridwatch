@@ -1,11 +1,14 @@
 name: Refresh regional outage summary
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '7 * * * *'
+    - cron: '22 * * * *'
+    - cron: '37 * * * *'
+    - cron: '52 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/refresh.yml', 'scripts/collect.js', 'src/collector.ts', 'src/history.ts', 'src/weather.ts']
+    paths: ['.github/workflows/refresh.yml', 'scripts/collect.js', 'src/collector.ts', 'src/failure.ts', 'src/live.ts', 'src/history.ts', 'src/weather.ts']
 permissions:
   contents: read
 concurrency:
@@ -53,3 +56,10 @@ jobs:
           git add latest.json
           git diff --cached --quiet || git commit -m "Refresh grouped outage counts"
           git push origin HEAD:gridwatch-data
+
+      - name: Flag complete provider failure after publishing diagnostics
+        run: |
+          if ! jq -e 'any(.feeds[]; .state == "ok")' latest.json > /dev/null; then
+            echo "::error::No reporting feeds. See the collection warnings for each provider."
+            exit 1
+          fi

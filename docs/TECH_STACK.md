@@ -1,4 +1,4 @@
-# Technology and architecture · v0.4.5
+# Technology and architecture · v0.4.6
 
 ## Decisions
 
@@ -52,7 +52,8 @@ The basemap requires an internet connection and sends tile requests for the visi
 | `src/brief.ts`, `src/NeighborhoodBrief.tsx` | [Neighborhood brief](NEIGHBORHOOD-BRIEF.md), distance calculations, subtotals, copy and print |
 | `src/Analytics.tsx` | Filtered counts, comparisons and CSV export |
 | `scripts/collect.js`, `src/collector.ts` | Scheduled ArcGIS and vector tile reads, deduplication and aggregation |
-| `src/live.ts`, `src/useReports.ts` | File validation, polling, expiry and archive selection |
+| `src/monitor.ts`, `src/SystemStatus.tsx`, `scripts/monitor.js` | [Status timeline, flags and standalone freshness probe](MONITORING.md) |
+| `src/live.ts`, `src/delivery.ts`, `src/failure.ts`, `src/useReports.ts` | File validation, polling, expiry and archive selection |
 | `src/OutageMap.tsx` | Leaflet lifecycle, zoom grouping, layers, search and popups |
 | `src/model.ts` | Data contract, checks, totals, severity breaks and CSV serialization |
 | `src/places.ts` | Local place names, coordinates and approximate nearest-place function |
@@ -66,7 +67,7 @@ The basemap requires an internet connection and sends tile requests for the visi
 - `src/history.ts` normalizes the file and fixed examples to an ordered list of observations. An observation contains a UTC millisecond timestamp, reporting utility keys, rows and optional station readings represented by a possibly empty array. The current file adds optional wind and a flat history of up to 95 older collections. The current collection stays at the root for v0.2 compatibility. Git keeps prior public commits even after observations leave the rolling window.
 - `src/weather.ts` validates station identifiers, coordinates, speeds and times. A missing weather response cannot suppress good outage data. Fixed sample weather was backfilled by observation time and may have arrived after the original collection.
 - `src/study.ts` consumes observations without network or storage dependencies. It applies coverage and cause rules, joins label points to historical districts and creates GIS review exports. `src/AreaTools.tsx` renders these results. `tests/study.test.js` covers comparison, weather, spatial matching, retention and export.
-- A future adapter can replace the file fetch in `src/useReports.ts` with a versioned API, validate the response and pass the same observation list to the views. Preserve ordering, UTC units, the unavailable versus zero distinction, place index version and layer dates. Never mix archived and live observations.
+- A future adapter can replace the file fetch in `src/delivery.ts` with a versioned API, validate the response and pass the same observation list to the views. Preserve ordering, UTC units, the unavailable versus zero distinction, place index version and layer dates. Never mix archived and live observations.
 - Static layers are rebuilt by `scripts/canopy.js` and `scripts/district-lines.js`. See the [method and Seattle notice](RESEARCH.md#computation-and-limits) before redistributing. The mini-map displays projected district rings in SVG with the same selection available through buttons.
 
 ## Page navigation

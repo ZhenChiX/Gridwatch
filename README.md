@@ -8,6 +8,10 @@ Explore reported outages around Puget Sound. Select utilities, compare nearby pl
 
 [Utility research and methods](docs/RESEARCH.md) · [Technology and architecture](docs/TECH_STACK.md) · [Data sources and limitations](docs/DATA.md) · [Milestones](docs/ROADMAP.md) · [Release notes](CHANGELOG.md)
 
+## System status · v0.4.6
+
+[Open status](https://zhenchix.github.io/Gridwatch/#status) to check the last collection, provider response times and gaps in the last 24 hours. Export flagged checks or run `npm run monitor` for a single independent freshness check. [Incident report and monitoring guide](docs/MONITORING.md)
+
 ## Neighborhood brief · v0.4.5
 
 [Open a current brief](https://zhenchix.github.io/Gridwatch/#brief/Seattle/1) or [try the dated Pinehurst example](https://zhenchix.github.io/Gridwatch/?view=archive#brief/Pinehurst/1). Choose a place, check which utilities reported, and copy a plain-language summary or print a one-page handout. The radius selects approximate **place labels**. Individual outages can be outside it. The brief always includes all reporting feeds. [Walkthrough and checks](docs/NEIGHBORHOOD-BRIEF.md)

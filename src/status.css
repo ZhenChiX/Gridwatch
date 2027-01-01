@@ -1,0 +1,217 @@
+.monitor {
+  display: grid;
+  gap: var(--gap);
+  font-size: 13px;
+  color: #475c78;
+  line-height: 1.5;
+}
+.monitor section {
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  background: #fff;
+  padding: 22px 26px;
+  min-width: 0;
+}
+.statusHeading,
+.statusLegend,
+.statusLegend span,
+.statusHeading label,
+.timeScale {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.statusHeading > :last-child {
+  margin-left: auto;
+}
+.statusHeading button {
+  color: var(--blue);
+  min-height: 36px;
+}
+.statusHeading button:disabled {
+  color: #61718a;
+  cursor: default;
+}
+.statusHeading label {
+  margin-left: auto;
+  gap: 4px;
+  cursor: pointer;
+}
+.statusHeading label + button {
+  margin-left: 12px;
+}
+.statusHeading label input {
+  accent-color: var(--blue);
+}
+.statusHeading [role="status"] {
+  background: #fff2db;
+  color: #884200;
+  font-weight: 650;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.statusHeading .healthy[role="status"] {
+  background: #e2f6ef;
+  color: #00664f;
+}
+.statusHeading small {
+  font-size: 12px;
+}
+.statusSources,
+.statusMeasures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+.statusSources {
+  margin-bottom: 0;
+}
+.statusSources > div {
+  padding: 12px 15px;
+  background: #f4f7fb;
+  border-radius: 9px;
+}
+.statusSources a {
+  display: block;
+  margin-bottom: 4px;
+}
+.statusMeasures > div {
+  border-left: 1px solid #dce4ef;
+  padding: 0 0 0 20px;
+}
+.statusMeasures > div:first-child {
+  border: 0;
+  padding: 0;
+}
+.statusMeasures b {
+  display: block;
+  font-size: 23px;
+  color: #162b49;
+  font-weight: 650;
+  letter-spacing: -0.6px;
+}
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(96, 1fr);
+  gap: 2px;
+}
+.timeline i,
+.statusLegend i {
+  display: block;
+  background: #dce4ee;
+  border-radius: 2px;
+  height: 30px;
+}
+.timeScale {
+  justify-content: space-between;
+  font-size: 11px;
+  margin-top: 5px;
+}
+.statusLegend {
+  margin-top: 14px;
+  gap: 18px;
+  font-size: 12px;
+}
+.statusLegend i {
+  height: 10px;
+  width: 10px;
+}
+.monitor i.miss {
+  background: #cf741a;
+}
+.monitor i.ok {
+  background: #068773;
+}
+.statusRows > div {
+  display: grid;
+  grid-template-columns: 215px 90px 120px 1fr;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+.statusRows time {
+  font-weight: 600;
+  color: #193252;
+}
+.statusRows .flagged {
+  color: #8f4a00;
+}
+@media (max-width: 780px) {
+  .monitor section {
+    padding: 16px;
+  }
+  .statusSources {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .statusSources > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 9px;
+    font-size: 12px;
+  }
+  .statusSources > div > div {
+    text-align: right;
+    max-width: 46%;
+  }
+  .statusSources a {
+    margin: 0;
+  }
+  .statusRows > div {
+    grid-template-columns: 1fr auto auto;
+    font-size: 12px;
+  }
+  .statusRows > div div {
+    grid-column: 1/-1;
+  }
+  .statusMeasures b {
+    font-size: 18px;
+  }
+}
+@media (max-width: 550px) {
+  .statusMeasures > div {
+    padding-left: 9px;
+    font-size: 11px;
+  }
+  .statusMeasures b {
+    font-size: 16px;
+    line-height: 1.3;
+    margin-bottom: 5px;
+  }
+  .statusHeading label {
+    margin: 0;
+  }
+  .statusHeading label + button {
+    margin-left: auto;
+  }
+  .statusHeading h2 {
+    width: 100%;
+  }
+  .statusHeading small:last-child {
+    margin: 0;
+  }
+  .statusLegend {
+    font-size: 11px;
+    gap: 10px;
+  }
+  .statusLegend span {
+    gap: 4px;
+  }
+  .statusRows > div {
+    grid-template-columns: 1fr auto;
+  }
+  .statusRows > div > time {
+    grid-column: 1/-1;
+  }
+  .timeline {
+    gap: 1px;
+  }
+}

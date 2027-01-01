@@ -7,6 +7,7 @@ import {
 } from "react";
 import {
   ArrowLeft,
+  Activity,
   BookOpen,
   ChartNoAxesColumn,
   ClipboardCheck,
@@ -21,6 +22,7 @@ const pages = {
   districts: ["Districts", Layers],
   "gis-review": ["GIS review", ListChecks],
   brief: ["Brief", FileText],
+  status: ["Status", Activity],
   "gis-tools": ["GIS tools", BookOpen],
   "review-lab": ["Review lab", ClipboardCheck],
 } as const;
@@ -37,6 +39,7 @@ export const analyticsPages = [
   "districts",
   "gis-review",
   "brief",
+  "status",
 ] as const;
 export const toolPages = ["gis-tools", "review-lab"] as const;
 

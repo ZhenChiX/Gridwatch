@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ageText, poll, readSummary } from "./delivery";
+import { type Failure, failure } from "./failure";
 import { expired } from "./collector";
 import { checkPayload, currentView } from "./live";
 import { keys, validate } from "./model";
@@ -15,51 +17,70 @@ const archiveView = {
 };
 export const archive =
   new URLSearchParams(location.search).get("view") === "archive";
-const url =
-  "https://raw.githubusercontent.com/ZhenChiX/Gridwatch/gridwatch-data/latest.json";
-const poll = 5 * 60 * 1000;
 export function useReports() {
   const [payload, setPayload] = useState<WindowFile | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [issue, setIssue] = useState<Failure>();
   const [clock, setClock] = useState(Date.now);
+  const [loading, setLoading] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [retryAfter, setRetryAfter] = useState(0);
+  const retry = useRef(() => {});
   useEffect(() => {
     if (archive) return;
     let last = 0,
-      loading = false,
+      heldUntil = 0,
+      inFlight = false,
       disposed = false;
-    async function update() {
-      if (document.hidden || loading) return;
+    let previous: WindowFile | undefined;
+    async function update(manual = false) {
+      if (document.hidden || disposed) return;
       const now = Date.now();
       setClock(now);
-      if (now - last < poll) return;
-      loading = true;
+      if (inFlight || now < heldUntil || (!manual && now - last < poll)) return;
+      inFlight = true;
       last = now;
+      setLoading(true);
+      if (manual) {
+        heldUntil = now + 30000;
+        setRetryAfter(heldUntil);
+      }
       try {
-        const res = await fetch(url, {
-          cache: "no-cache",
-          signal: AbortSignal.timeout(15000),
-        });
-        if (!res.ok) throw Error("Unavailable");
-        const fresh = checkPayload(await res.json());
+        const fresh = await readSummary(now, manual, previous);
         if (!disposed) {
-          setPayload((prev) =>
-            prev && prev.checked >= fresh.checked ? prev : fresh,
-          );
-          setFailed(false);
+          previous = fresh;
+          setPayload(fresh);
+          setIssue(undefined);
         }
-      } catch {
-        if (!disposed) setFailed(true);
+      } catch (error) {
+        if (!disposed) {
+          const problem = failure(error);
+          setIssue(problem);
+          if (problem.retryAt) {
+            heldUntil = problem.retryAt;
+            setRetryAfter(heldUntil);
+          }
+        }
       } finally {
-        loading = false;
+        inFlight = false;
+        if (!disposed) {
+          const finished = Date.now();
+          setAttempt(finished);
+          setClock(finished);
+          setLoading(false);
+        }
       }
     }
-    update();
-    const timer = setInterval(update, 30000);
-    document.addEventListener("visibilitychange", update);
+    retry.current = () => void update(true);
+    const tick = () => void update();
+    tick();
+    const timer = setInterval(tick, 30000);
+    document.addEventListener("visibilitychange", tick);
+    window.addEventListener("online", tick);
     return () => {
       disposed = true;
       clearInterval(timer);
-      document.removeEventListener("visibilitychange", update);
+      document.removeEventListener("visibilitychange", tick);
+      window.removeEventListener("online", tick);
     };
   }, []);
   const stale = !!payload && expired(payload.checked, clock);
@@ -82,7 +103,20 @@ export function useReports() {
   return {
     ...view,
     observations,
-    failed,
-    waiting: !archive && !payload && !failed,
+    failed: !!issue,
+    waiting: !archive && !payload && !issue,
+    health: {
+      payload,
+      feeds: payload?.feeds,
+      issue,
+      attempt,
+      loading,
+      clock,
+      age: payload ? ageText(payload.checked, clock) : "",
+      retry: () => retry.current(),
+      blocked: loading || retryAfter > clock,
+      retryAfter,
+      stale,
+    },
   };
 }

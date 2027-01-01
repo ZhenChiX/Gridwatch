@@ -1,3 +1,10 @@
+import {
+  CheckAgain,
+  CollectionHealth,
+  lastResult,
+  type Health,
+} from "./CollectionHealth";
+import { describe } from "./failure";
 import { SourceInfo } from "./SourceInfo";
 import { metricNote, utilityNote } from "./sourceNotes";
 import "@fontsource-variable/inter/index.css";
@@ -44,6 +51,7 @@ import "./workspace.css";
 import { useWorkspace, Workspace, analyticsPages } from "./Workspace";
 import { lazy, Suspense } from "react";
 const NeighborhoodBrief = lazy(() => import("./NeighborhoodBrief"));
+const SystemStatus = lazy(() => import("./SystemStatus"));
 const Infrastructure = lazy(() => import("./Infrastructure"));
 function feedStatus(
   key: keyof typeof utilities,
@@ -62,10 +70,12 @@ function feedStatus(
     : "Unavailable";
 }
 function Coverage({
+  health,
   status,
   snapshot,
   available,
 }: {
+  health: Health;
   status: string;
   snapshot: Snapshot;
   available: Key[];
@@ -73,16 +83,15 @@ function Coverage({
   return (
     <>
       <h1>Data & coverage</h1>
+      {archive ? (
+        <p>Archived example · {stamp(snapshot.checked)}</p>
+      ) : (
+        <CollectionHealth health={health} checked={snapshot.checked} />
+      )}
+      <h2>Official utility maps</h2>
       <p>
-        {archive ? "Archived example" : "Last collection"} ·{" "}
-        {snapshot.checked ? stamp(snapshot.checked) : "No timestamp available"}.
-        {!archive &&
-          " Updates are scheduled every 15 minutes. GitHub may delay a run. The map checks for changes every five minutes while visible."}{" "}
-        Check the utility maps for current conditions and outage reporting.
-      </p>
-      <p>
-        Hover over an info icon for a summary. Select it for the source,
-        processing steps and dates.
+        Use these links for current conditions and reporting. Select an info
+        icon for sources and methods.
       </p>
       {([...keys, "pse"] as const).map((key) => (
         <div className="source" key={key}>
@@ -102,7 +111,7 @@ function Coverage({
             {key === "pse"
               ? "Link only"
               : !available.includes(key)
-                ? feedStatus(key, available, status)
+                ? lastResult(health, key)
                 : snapshot.sources[key]
                   ? "Edited " + stamp(snapshot.sources[key])
                   : "Checked " + stamp(snapshot.checked)}
@@ -125,9 +134,10 @@ function Coverage({
         differ during a long outage. All times are Pacific.
       </p>
       <p>
-        Refreshing this page reads the shared file. It does not request new
-        reports from utilities. Caching and delayed GitHub runs can add several
-        minutes.{" "}
+        Gridwatch targets a collection every 15 minutes. GitHub may delay or
+        skip runs for hours. The visible page checks the shared file every five
+        minutes. Checking again only requests this file, without contacting
+        utilities.{" "}
         <a
           href="https://github.com/ZhenChiX/Gridwatch/blob/main/docs/UPDATES.md"
           target="_blank"
@@ -222,7 +232,7 @@ function AreaList({
   );
 }
 function App() {
-  const { snapshot, observations, available, stale, failed, waiting } =
+  const { snapshot, observations, available, stale, failed, waiting, health } =
     useReports();
   const status = archive
     ? "Archive"
@@ -256,11 +266,13 @@ function App() {
     ? "Checking feeds…"
     : stale
       ? "Collection delayed. Outdated totals hidden."
-      : !available.length
-        ? "Feeds unavailable. Check the utility maps."
-        : hasData
-          ? "No reports from the selected feeds."
-          : "Select a reporting utility.";
+      : !snapshot.checked && health.issue
+        ? "Gridwatch file · " + describe(health.issue) + "."
+        : !available.length
+          ? "Feeds unavailable. Check the utility maps."
+          : hasData
+            ? "No reports from the selected feeds."
+            : "Select a reporting utility.";
   function change(next: Key[]) {
     focusOn(null);
     select(next);
@@ -339,7 +351,20 @@ function App() {
               <div className="sectionTitle">
                 <h1>Greater Seattle</h1>
                 <button id="coverage" onClick={coverage}>
-                  Partial coverage <Info />
+                  {archive
+                    ? "Archive"
+                    : waiting
+                      ? "Checking"
+                      : stale
+                        ? "Delayed"
+                        : failed
+                          ? status
+                          : !available.length
+                            ? "No data"
+                            : available.length < 3
+                              ? "Partial coverage"
+                              : "Coverage"}{" "}
+                  <Info />
                 </button>
               </div>
               <div className="stats" aria-live="polite">
@@ -384,13 +409,24 @@ function App() {
                 <strong>
                   {archive
                     ? "Archived example"
-                    : "Updates scheduled every 15 min"}
+                    : waiting
+                      ? "Checking Gridwatch…"
+                      : stale
+                        ? "Last collection · " + health.age
+                        : failed
+                          ? snapshot.checked
+                            ? "Cached · " + health.age
+                            : "File check failed"
+                          : "Collected " + health.age}
                 </strong>
                 <small>
                   {archive
                     ? "Switch to Live map for recent data"
-                    : "Page checks every 5 min"}{" "}
-                  · {available.length}/3 feeds
+                    : stale
+                      ? "Totals hidden · See update details"
+                      : failed && !snapshot.checked
+                        ? "See update details"
+                        : "15 min target · " + available.length + "/3 feeds"}
                 </small>
               </span>
               <ChevronRight />
@@ -459,8 +495,10 @@ function App() {
                           {waiting
                             ? "Checking"
                             : stale
-                              ? "Stale"
-                              : "Unavailable"}
+                              ? "Expired"
+                              : !snapshot.checked
+                                ? "Unknown"
+                                : "Unavailable"}
                         </small>
                       ) : (
                         <strong>
@@ -510,8 +548,37 @@ function App() {
           />
           {!available.length && (
             <div className="no-feed" role="status">
-              {empty}{" "}
-              {!archive && !waiting && <a href="?view=archive">View archive</a>}
+              {waiting ? (
+                empty
+              ) : (
+                <>
+                  <strong>
+                    <Clock3 aria-hidden />
+                    {stale
+                      ? "Gridwatch update delayed"
+                      : !snapshot.checked
+                        ? "Couldn’t load Gridwatch data"
+                        : "No reporting feeds"}
+                  </strong>
+                  {stale ? (
+                    <>
+                      Last collection · {health.age}. Totals expire after 45
+                      minutes.
+                    </>
+                  ) : (
+                    empty
+                  )}
+                  {stale && health.issue && (
+                    <div>File check · {describe(health.issue)}.</div>
+                  )}
+                  <div className="healthActions">
+                    <CheckAgain health={health} />
+                    <button onClick={coverage}>
+                      Official maps &amp; details
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           )}
           <button id="mobile" className="floating" onClick={() => show(!panel)}>
@@ -521,7 +588,11 @@ function App() {
       </div>
       {workspace.page && (
         <Workspace {...workspace} title="Outage analytics">
-          {workspace.page === "brief" ? (
+          {workspace.page === "status" ? (
+            <Suspense fallback={<p role="status">Loading status…</p>}>
+              <SystemStatus health={health} />
+            </Suspense>
+          ) : workspace.page === "brief" ? (
             <Suspense fallback={<p role="status">Loading brief…</p>}>
               <NeighborhoodBrief {...{ snapshot, available, status }} />
             </Suspense>
@@ -564,6 +635,7 @@ function App() {
           </div>
           <div id="detail">
             <Coverage
+              health={health}
               status={status}
               snapshot={snapshot}
               available={available}

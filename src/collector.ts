@@ -1,3 +1,12 @@
+import {
+  decode,
+  describe,
+  failure,
+  request,
+  RequestError,
+  responseError,
+  type Failure,
+} from "./failure.ts";
 import { nearest } from "./places.ts";
 import { keys, type Key, type Row } from "./model.ts";
 
@@ -5,6 +14,9 @@ export type Feed = {
   state: "ok" | "unavailable";
   modified: number | null;
   rows: Row[];
+  issue?: Failure;
+  elapsedMs?: number;
+  paused?: true;
 };
 export type Live = {
   checked: number;
@@ -48,7 +60,7 @@ export function summarize(key: Key, reports: Report[]): Feed {
       !Number.isFinite(lng) ||
       !(lat > 46 && lat < 50 && lng > -124 && lng < -120)
     )
-      throw Error("Invalid incident");
+      throw new RequestError({ kind: "invalid" });
     if (seen.has(String(id))) continue;
     seen.add(String(id));
     const place = nearest({ lat, lng });
@@ -84,56 +96,77 @@ export async function arc(key: "scl" | "tpu"): Promise<Feed> {
     outSR: "4326",
     f: "geojson",
   });
-  const response = await fetch(urls[key] + "/query?" + params, {
-    signal: AbortSignal.timeout(15000),
+  const response = await request(urls[key] + "/query?" + params);
+  return decode(async () => {
+    const data = await response.json();
+    if (data.error) {
+      const code = data.error.code;
+      if (Number.isInteger(code) && code >= 400 && code <= 599)
+        throw responseError(code, response.headers.get("Retry-After"));
+      throw new RequestError({ kind: "invalid" });
+    }
+    if (data.type !== "FeatureCollection" || !Array.isArray(data.features))
+      throw new RequestError({ kind: "invalid" });
+    if (data.exceededTransferLimit || data.properties?.exceededTransferLimit)
+      throw new RequestError({ kind: "incomplete" });
+    const reports: Report[] = [];
+    for (const { properties: p, geometry: g } of data.features) {
+      reports.push(
+        key === "scl"
+          ? {
+              id: p.ID,
+              lat: p.LATITUDE,
+              lng: p.LONGITUDE,
+              n: p.NUM_PEOPLE,
+              cause: p.CAUSE,
+              updated: p.LAST_UPDATED_TIME,
+            }
+          : {
+              id: p.OutageID,
+              lat: g.coordinates[1],
+              lng: g.coordinates[0],
+              n: p.CustAffected,
+              cause: p.Outage_Cause_Details,
+            },
+      );
+    }
+    return summarize(key, reports);
   });
-  if (!response.ok) throw Error("ArcGIS HTTP " + response.status);
-  const data = await response.json();
-  if (
-    data.type !== "FeatureCollection" ||
-    !Array.isArray(data.features) ||
-    data.exceededTransferLimit ||
-    data.properties?.exceededTransferLimit
-  )
-    throw Error("Incomplete GIS response");
-  const reports: Report[] = [];
-  for (const { properties: p, geometry: g } of data.features) {
-    reports.push(
-      key === "scl"
-        ? {
-            id: p.ID,
-            lat: p.LATITUDE,
-            lng: p.LONGITUDE,
-            n: p.NUM_PEOPLE,
-            cause: p.CAUSE,
-            updated: p.LAST_UPDATED_TIME,
-          }
-        : {
-            id: p.OutageID,
-            lat: g.coordinates[1],
-            lng: g.coordinates[0],
-            n: p.CustAffected,
-            cause: p.Outage_Cause_Details,
-          },
-    );
-  }
-  return summarize(key, reports);
 }
 export async function collect(
   read: (key: Key) => Promise<Feed>,
+  previous?: Live,
 ): Promise<Live> {
   const feeds = {} as Record<Key, Feed>;
   await Promise.all(
     keys.map(async (key) => {
-      try {
-        feeds[key] = await read(key);
-      } catch (error) {
+      const last = previous?.feeds[key].issue;
+      if (last?.retryAt && last.retryAt > Date.now()) {
+        feeds[key] = { ...unavailable(), issue: last, paused: true };
         console.warn(
           key,
-          error instanceof Error ? error.message : "Request failed",
+          "cooldown until",
+          new Date(last.retryAt).toISOString(),
         );
-        feeds[key] = unavailable();
+        return;
       }
+      const started = performance.now();
+      try {
+        const feed = await read(key);
+        if (
+          feed.modified !== null &&
+          (!Number.isSafeInteger(feed.modified) ||
+            feed.modified <= 0 ||
+            feed.modified > Date.now() + 300000)
+        )
+          throw new RequestError({ kind: "invalid" });
+        feeds[key] = { ...feed };
+      } catch (error) {
+        const issue = failure(error);
+        console.warn(key, describe(issue));
+        feeds[key] = { ...unavailable(), issue };
+      }
+      feeds[key].elapsedMs = Math.round(performance.now() - started);
     }),
   );
   return { checked: Date.now(), feeds };
