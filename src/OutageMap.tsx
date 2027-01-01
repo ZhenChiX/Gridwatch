@@ -13,6 +13,7 @@ import {
   Search,
 } from "lucide-react";
 import { colors, fmt, grade, utilities, type Area } from "./model";
+import { briefHash } from "./brief";
 import { places } from "./places";
 import { archive } from "./useReports";
 
@@ -49,6 +50,11 @@ function popup(map: L.Map, area: Area, label: string) {
       utilities[r.key].name + " · " + r.cause + " (" + fmt(r.affected) + ")",
     );
   add("small", "Grouped by nearest place. Location is approximate.");
+  const link = document.createElement("a");
+  link.href = briefHash(area.name, 1);
+  link.className = "popupBrief";
+  link.textContent = "Open neighborhood brief";
+  content.append(link);
   L.popup({
     maxWidth: 260,
     maxHeight: 230,

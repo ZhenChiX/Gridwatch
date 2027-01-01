@@ -1,4 +1,4 @@
-# Technology and architecture · v0.4.2
+# Technology and architecture · v0.4.5
 
 ## Decisions
 
@@ -49,6 +49,7 @@ The basemap requires an internet connection and sends tile requests for the visi
 | `src/ToolsPage.tsx`, `src/reviewLab.ts` | ArcGIS handoff, synthetic correction exercise and audit export |
 | `src/main.tsx` | Selection, sidebar, source notes and navigation |
 | `src/Workspace.tsx`, `src/workspace.css` | Full-page layout, hash navigation, map return and responsive source drawers |
+| `src/brief.ts`, `src/NeighborhoodBrief.tsx` | [Neighborhood brief](NEIGHBORHOOD-BRIEF.md), distance calculations, subtotals, copy and print |
 | `src/Analytics.tsx` | Filtered counts, comparisons and CSV export |
 | `scripts/collect.js`, `src/collector.ts` | Scheduled ArcGIS and vector tile reads, deduplication and aggregation |
 | `src/live.ts`, `src/useReports.ts` | File validation, polling, expiry and archive selection |

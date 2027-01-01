@@ -13,12 +13,14 @@ import {
   Layers,
   MapPinned,
   ListChecks,
+  FileText,
 } from "lucide-react";
 const pages = {
   analytics: ["Overview", ChartNoAxesColumn],
   "area-study": ["Area study", MapPinned],
   districts: ["Districts", Layers],
   "gis-review": ["GIS review", ListChecks],
+  brief: ["Brief", FileText],
   "gis-tools": ["GIS tools", BookOpen],
   "review-lab": ["Review lab", ClipboardCheck],
 } as const;
@@ -34,17 +36,23 @@ export const analyticsPages = [
   "area-study",
   "districts",
   "gis-review",
+  "brief",
 ] as const;
 export const toolPages = ["gis-tools", "review-lab"] as const;
 
 // A single history entry per workspace lets Back return to the same map.
 export function useWorkspace<T extends Page>(tabs: readonly T[]) {
   function read() {
-    return tabs.find((page) => location.hash === "#" + page);
+    return tabs.find(
+      (page) =>
+        location.hash === "#" + page ||
+        (page === "brief" && location.hash.startsWith("#brief/")),
+    );
   }
   const [page, setPage] = useState(read);
   const opener = useRef<HTMLElement | null>(null);
   function go(next: T) {
+    if (page === next) return;
     if (!page) {
       opener.current = document.activeElement as HTMLElement;
       history.pushState({ fromGridwatch: true }, "", "#" + next);

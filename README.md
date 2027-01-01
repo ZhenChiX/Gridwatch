@@ -8,6 +8,10 @@ Explore reported outages around Puget Sound. Select utilities, compare nearby pl
 
 [Utility research and methods](docs/RESEARCH.md) · [Technology and architecture](docs/TECH_STACK.md) · [Data sources and limitations](docs/DATA.md) · [Milestones](docs/ROADMAP.md) · [Release notes](CHANGELOG.md)
 
+## Neighborhood brief · v0.4.5
+
+[Open a current brief](https://zhenchix.github.io/Gridwatch/#brief/Seattle/1) or [try the dated Pinehurst example](https://zhenchix.github.io/Gridwatch/?view=archive#brief/Pinehurst/1). Choose a place, check which utilities reported, and copy a plain-language summary or print a one-page handout. The radius selects approximate **place labels**. Individual outages can be outside it. The brief always includes all reporting feeds. [Walkthrough and checks](docs/NEIGHBORHOOD-BRIEF.md)
+
 ## Full-page views
 
 Open [Analytics](https://zhenchix.github.io/Gridwatch/#analytics), [Area study](https://zhenchix.github.io/Gridwatch/#area-study), [Districts](https://zhenchix.github.io/Gridwatch/#districts) or [GIS review](https://zhenchix.github.io/Gridwatch/#gis-review) directly. The infrastructure map has its own [GIS tools](https://zhenchix.github.io/Gridwatch/?map=infrastructure#gis-tools) and [Review lab](https://zhenchix.github.io/Gridwatch/?map=infrastructure#review-lab) pages. **Back to map** restores the open map and its current selections. A shared URL opens the section with default selections. Export review flags before leaving GIS review.

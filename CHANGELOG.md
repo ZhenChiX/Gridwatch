@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.4.5 · 2027-01-01
+
+- Added a neighborhood brief with a north-up locator, a matching table and utility subtotals. Open one from a place popup or the analytics workspace.
+- Added dated text copies, shareable selections, printable summaries and direct links to the four utilities.
+- Checked each center and radius against both sets of subtotals. Missing, expired and empty feeds retain distinct meanings.
+
 ## 0.4.2 · 2026-12-31
 
 - Gave analytics and infrastructure tools full-page views with direct links, persistent section navigation and a return to the existing map.

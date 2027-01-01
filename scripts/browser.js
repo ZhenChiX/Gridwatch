@@ -84,6 +84,7 @@ try {
   await page.locator("#coverage").waitFor();
   const press = async (name) =>
     page.getByRole("button", { name, exact: true }).first().click();
+  await page.locator(".mapFrame:not([inert])").waitFor();
   await press("Area study");
   await page.getByText(/2 places seen more than once/).waitFor();
   await page.getByLabel("Rank places by").selectOption("impact");
@@ -108,6 +109,34 @@ try {
   assert.equal(features[0].properties.review, "Check cause");
   await page.locator(".reviewrow button").first().click();
   await page.locator(".popup").last().waitFor();
+  await page.locator(".popupBrief").last().click();
+  await page.locator(".briefPaper").waitFor();
+  assert.equal(new URL(page.url()).hash, "#brief/Pinehurst/1");
+  assert.deepEqual(
+    await page.locator(".briefSummary strong").allTextContents(),
+    ["449", "39", "3 / 3"],
+  );
+  await page.getByRole("combobox", { name: "Radius" }).selectOption("3");
+  assert.deepEqual(
+    await page.locator(".briefSummary strong").allTextContents(),
+    ["991", "172", "3 / 3"],
+  );
+  assert.equal(await page.locator(".briefGrid tbody tr").count(), 10);
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await press("Copy brief");
+  await page.getByText("Brief copied", { exact: true }).waitFor();
+  assert.match(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    /ARCHIVE[\s\S]*172 reports · 991/,
+  );
+  await press("Copy link");
+  await page.getByText("Link copied", { exact: true }).waitFor();
+  assert.match(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    /view=archive#brief\/Pinehurst\/3$/,
+  );
+  await page.screenshot({ path: "artifacts/brief.png" });
+  await press("Back to map");
   await page.locator("#coverage").click();
   await page.getByText("How to read this map").waitFor();
   const drawer = page.locator(".coverageDrawer[open]");
@@ -133,9 +162,10 @@ try {
   await page.locator("#home").click();
   await page.waitForLoadState("networkidle", { timeout: 20000 });
   await page.screenshot({ path: "artifacts/mobile.png" });
+  await page.locator(".mapFrame:not([inert])").waitFor();
   await press("Area study");
   await page.screenshot({ path: "artifacts/phone-study.png" });
-  for (const tab of ["Districts", "GIS review", "Overview"]) {
+  for (const tab of ["Districts", "GIS review", "Brief", "Overview"]) {
     await page
       .locator(".workspace:visible")
       .getByRole("button", { name: tab, exact: true })
@@ -194,9 +224,12 @@ try {
     "2",
   );
   await page.keyboard.press("Escape");
+  await page.locator(".mapFrame:not([inert])").waitFor();
   await press("Area study");
+  await workspace.waitFor();
   await page.getByText(/Waiting for another comparable check/).waitFor();
   await page.keyboard.press("Escape");
+  await page.locator("#checked.current").waitFor();
   live.checked = now - 46 * 60000;
   await page.reload();
   await page
@@ -205,6 +238,13 @@ try {
     .waitFor();
   assert.deepEqual(await stats(), ["—", "—"]);
   assert.equal(await page.locator(".bubble").count(), 0);
+  await page.locator(".briefEntry").click();
+  await page.locator(".briefTime").filter({ hasText: /STALE/ }).waitFor();
+  assert.deepEqual(
+    await page.locator(".briefSummary strong").allTextContents(),
+    ["—", "—", "0 / 3"],
+  );
+  await press("Back to map");
   await seattle.click();
   await source.getByText("Stale", { exact: true }).waitFor();
   await page.keyboard.press("Escape");

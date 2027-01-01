@@ -10,6 +10,7 @@ The first goal is a defensible area comparison and a repeatable map request work
 | 0.2 | Shared GitHub Actions collector, GitHub Pages, availability and expiry | [Update guide](UPDATES.md) and partial-feed browser test |
 | 0.3 | Rolling area study, airport wind, canopy and public line mix, review flags and GeoJSON | [Research and walkthrough](RESEARCH.md), archive comparison, GIS export and mobile checks |
 | 0.4 | Infrastructure map with six ArcGIS sources, historical shading, GIS directory and a correction lab | [Walkthrough](INFRASTRUCTURE.md), service checks, mocked failures and rollback tests |
+| 0.4.5 | Printable local brief with utility reporting links and a reproducible place selection | [Community request and subtotal checks](NEIGHBORHOOD-BRIEF.md) |
 
 The hosted API originally proposed for 0.3 follows the data quality milestone. The static client now accepts a series of observations so the same analysis can be tested before introducing hosting costs.
 

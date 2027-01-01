@@ -13,6 +13,7 @@ import {
   ChevronRight,
   CircleHelp,
   Clock3,
+  FileText,
   Info,
   Map as MapIcon,
   MapPinned,
@@ -42,6 +43,7 @@ import "./infrastructure.css";
 import "./workspace.css";
 import { useWorkspace, Workspace, analyticsPages } from "./Workspace";
 import { lazy, Suspense } from "react";
+const NeighborhoodBrief = lazy(() => import("./NeighborhoodBrief"));
 const Infrastructure = lazy(() => import("./Infrastructure"));
 function feedStatus(
   key: keyof typeof utilities,
@@ -393,6 +395,13 @@ function App() {
               </span>
               <ChevronRight />
             </button>
+            <button
+              className="briefEntry"
+              onClick={() => workspace.go("brief")}
+            >
+              <FileText />
+              Neighborhood brief <ChevronRight />
+            </button>
             <section className="providers">
               <div className="sectionTitle">
                 <h2>Utilities</h2>
@@ -512,20 +521,26 @@ function App() {
       </div>
       {workspace.page && (
         <Workspace {...workspace} title="Outage analytics">
-          <Analytics
-            page={workspace.page}
-            observations={observations}
-            locate={(area) => {
-              workspace.back();
-              show(false);
-              focusOn({ ...area });
-            }}
-            rows={rows}
-            checked={snapshot.checked}
-            label={label}
-            empty={empty}
-            included={available.filter((k) => selection.includes(k))}
-          />
+          {workspace.page === "brief" ? (
+            <Suspense fallback={<p role="status">Loading brief…</p>}>
+              <NeighborhoodBrief {...{ snapshot, available, status }} />
+            </Suspense>
+          ) : (
+            <Analytics
+              page={workspace.page}
+              observations={observations}
+              locate={(area) => {
+                workspace.back();
+                show(false);
+                focusOn({ ...area });
+              }}
+              rows={rows}
+              checked={snapshot.checked}
+              label={label}
+              empty={empty}
+              included={available.filter((k) => selection.includes(k))}
+            />
+          )}
         </Workspace>
       )}
       <dialog
