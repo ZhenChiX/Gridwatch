@@ -1,3 +1,4 @@
+import { workerUrl } from "./delivery";
 import { useState } from "react";
 import { Activity, ArrowUpRight, Download } from "lucide-react";
 import { CheckAgain, lastResult, type Health } from "./CollectionHealth";
@@ -214,15 +215,24 @@ export default function SystemStatus({ health }: { health: Health }) {
         Collection target · 15 min. Page checks · 5 min while visible. PSE
         remains link-only.{" "}
         <a
-          href="https://github.com/ZhenChiX/Gridwatch/actions/workflows/refresh.yml"
+          href={
+            workerUrl
+              ? new URL("/api/v1/health", workerUrl).href
+              : "https://github.com/ZhenChiX/Gridwatch/actions/workflows/refresh.yml"
+          }
           target="_blank"
           rel="noopener"
         >
-          Workflow runs <ArrowUpRight aria-hidden className="linkArrow" />
+          {workerUrl ? "Worker health" : "Workflow runs"}{" "}
+          <ArrowUpRight aria-hidden className="linkArrow" />
         </a>{" "}
         ·{" "}
         <a
-          href="https://github.com/ZhenChiX/Gridwatch/blob/main/docs/MONITORING.md"
+          href={
+            workerUrl
+              ? "https://github.com/ZhenChiX/Gridwatch/blob/cloudflare-collector/docs/WORKER.md"
+              : "https://github.com/ZhenChiX/Gridwatch/blob/main/docs/MONITORING.md"
+          }
           target="_blank"
           rel="noopener"
         >

@@ -1,3 +1,4 @@
+import { workerUrl } from "./delivery";
 import {
   CheckAgain,
   CollectionHealth,
@@ -134,12 +135,18 @@ function Coverage({
         differ during a long outage. All times are Pacific.
       </p>
       <p>
-        Gridwatch targets a collection every 15 minutes. GitHub may delay or
-        skip runs for hours. The visible page checks the shared file every five
-        minutes. Checking again only requests this file, without contacting
-        utilities.{" "}
+        Gridwatch targets a collection every 15 minutes.{" "}
+        {workerUrl
+          ? "Cloudflare stores each recorded check in D1. Missing intervals stay visible as gaps."
+          : "GitHub may delay or skip runs for hours."}{" "}
+        The visible page checks the shared summary every five minutes. Checking
+        again only requests this summary, without contacting utilities.{" "}
         <a
-          href="https://github.com/ZhenChiX/Gridwatch/blob/main/docs/UPDATES.md"
+          href={
+            workerUrl
+              ? "https://github.com/ZhenChiX/Gridwatch/blob/cloudflare-collector/docs/WORKER.md"
+              : "https://github.com/ZhenChiX/Gridwatch/blob/main/docs/UPDATES.md"
+          }
           target="_blank"
           rel="noopener"
         >

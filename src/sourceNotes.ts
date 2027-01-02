@@ -1,3 +1,4 @@
+import { summaryUrl } from "./delivery.ts";
 import {
   arcItem,
   catalog,
@@ -245,10 +246,7 @@ export function metricNote(
       ["Update guide", repo + "docs/UPDATES.md"],
       archive
         ? ["Archived counts", repo + "src/snapshot.json"]
-        : [
-            "Latest grouped file",
-            "https://raw.githubusercontent.com/ZhenChiX/Gridwatch/gridwatch-data/latest.json",
-          ],
+        : ["Latest grouped file", summaryUrl],
     ],
   };
 }

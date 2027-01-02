@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://gridwatch-data.techdemo.workers.dev; base-uri 'none'; form-action 'none'">
+<title>Gridwatch | Archive export</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;color:#162c48;background:#f2f6fb;margin:0}
+main{width:min(94%,720px);margin:6vh auto}h1{margin:4px 0;font-size:30px;letter-spacing:-1px}h2{font-size:18px;margin:0 0 8px}
+header{font-weight:720;font-size:14px;letter-spacing:.8px;color:#3258bb}
+section{background:white;border:1px solid #d4dfed;border-radius:16px;padding:22px;margin:18px 0}p{margin:6px 0 15px;color:#415972;font-size:14px}
+button,input{font:inherit;border:1px solid #ccd9e8;border-radius:8px;padding:9px 13px;max-width:100%;color:inherit}
+button{background:#304fca;color:white;font-weight:600;cursor:pointer}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;align-items:end;gap:10px}label{font-size:13px;font-weight:600;display:grid;gap:5px}
+output{display:block;margin-top:14px;font-size:14px;overflow-wrap:anywhere;font-weight:570;color:#04645c}
+output.bad{color:#993719}a{color:#244aad}small{color:#516880}
+</style></head>
+<body><main>
+<header>GRIDWATCH &nbsp; / &nbsp; DATA TOOLS</header>
+<h1>Save a copy of your history</h1>
+<p>Read-only export from <a href="https://gridwatch-data.techdemo.workers.dev/api/v1/health" target="_blank" rel="noopener noreferrer">your Cloudflare Worker</a>. Keep this tab open while it downloads. It never contacts the utility companies.</p>
+<section>
+<h2>1 &nbsp; Choose up to 31 days</h2>
+<p>Dates are inclusive and use UTC. The archive includes recorded observations, feed status and weather. Missing intervals stay missing. Choose a completed period for a final backup.</p>
+<div class="row">
+<label>First date<input type="date" id="from"></label>
+<label>Last date<input type="date" id="to"></label>
+<button type="button" id="save">Export JSON</button><button type="button" id="stop" hidden>Stop</button>
+</div>
+<output id="result" aria-live="polite">Ready. One day takes approximately 96 snapshot reads plus index checks.</output>
+</section>
+<section>
+<h2>2 &nbsp; Verify the downloaded file</h2>
+<p>Select the saved JSON. This check runs locally, verifies the content checksum and reports the time range. It does not upload the file or change D1.</p>
+<input type="file" id="file" accept=".json" aria-label="Verify a Gridwatch archive">
+<output id="verify" aria-live="polite"></output>
+</section>
+<small>Keep verified copies on two independent storage devices. This is a data export, separate from a full D1 restore. A checksum detects accidental changes. It does not prove the identity of a publisher.</small>
+</main>
+<script>
+const el=id=>document.getElementById(id),day=86400000,originURL="https://gridwatch-data.techdemo.workers.dev/api/v1/";
+const dateOnly=t=>new Date(t).toISOString().slice(0,10);
+const now=Date.now();
+el("from").value=el("to").value=el("from").max=el("to").max=dateOnly(now);
+function show(id,msg,bad=false){el(id).className=bad?"bad":"";el(id).textContent=msg}
+function requireOK(ok,msg){if(!ok)throw Error(msg)}
+async function checksum(data){
+  requireOK(window.crypto?.subtle,"Open locally in a browser with Web Crypto support.");
+  const bytes=new TextEncoder().encode(JSON.stringify(data));
+  const value=await crypto.subtle.digest("SHA-256",bytes);
+  return Array.from(new Uint8Array(value),x=>x.toString(16).padStart(2,"0")).join("");
+}
+function validate(data){
+  requireOK(data.format==="gridwatch-snapshots-v1" && data.frames?.length>0 && Number.isSafeInteger(data.from) && Number.isSafeInteger(data.to),"Unexpected archive format.");
+  let last=data.from-1;
+  for(const frame of data.frames){
+    requireOK(Number.isSafeInteger(frame.checked)&&frame.checked>last&&frame.checked<data.to&&["scl","sno","tpu"].every(k=>Array.isArray(frame.feeds?.[k]?.rows)),"Invalid or duplicate record.");
+    last=frame.checked;
+  }
+}
+async function get(path,signal){
+ const res=await fetch(originURL+path,{credentials:"omit",cache:"no-store",redirect:"error",signal:AbortSignal.any([signal,AbortSignal.timeout(20000)])});
+ requireOK(res.ok,"Worker returned HTTP "+res.status+". Verify the deployment or retry later.");
+ return res.json();
+}
+async function ids(from,to,signal){
+ const ids=[];
+ for(let start=from;start<to;start+=30*day){
+  let end=Math.min(to,start+30*day);
+  for(;;){
+   const page=await get("history?from="+start+"&to="+end+"&limit=96",signal);
+   requireOK(page.from===start&&page.to===end&&Array.isArray(page.items),"Invalid history page.");
+   for(const item of page.items){
+    requireOK(Number.isSafeInteger(item.checked)&&item.checked>=start&&item.checked<end,"Invalid collection time.");
+    ids.push(item.checked);
+   }
+   if(page.nextTo===null)break;
+   requireOK(page.items.length>0&&page.nextTo===page.items.at(-1).checked&&page.nextTo<end,"Invalid page cursor.");
+   end=page.nextTo;
+  }
+ }
+ return ids.sort((a,b)=>a-b);
+}
+el("save").onclick=async()=>{
+ const controller=new AbortController(), signal=controller.signal;
+ el("stop").onclick=()=>controller.abort();
+ el("stop").hidden=false;el("save").disabled=true;
+ try{
+  const from=el("from").valueAsNumber,to=Math.min(el("to").valueAsNumber+day,Date.now());
+  requireOK(from<to&&to-from<=31*day,"Choose a valid date range of 1–31 days.");
+  show("result","Reading the archive index…");
+  const list=await ids(from,to,signal);
+  requireOK(list.length,"No recorded snapshots in this range. The lab sample is excluded.");
+  const frames=[];
+  for(const id of list){
+   show("result","Reading "+(frames.length+1)+" of "+list.length+" snapshots…");
+   const f=await get("snapshots/"+id,signal);
+   requireOK(f.checked===id,"Snapshot time did not match its index.");
+   frames.push(f);
+  }
+  const check=await ids(from,to,signal);
+  requireOK(JSON.stringify(check)===JSON.stringify(list),"Index changed during export. Try again.");
+  const data={format:"gridwatch-snapshots-v1",from,to,frames};
+  validate(data);
+  const sha256=await checksum(data);
+  const link=document.createElement("a");
+  const href=URL.createObjectURL(new Blob([JSON.stringify({data,sha256})],{type:"application/json"}));
+  link.href=href;link.download="gridwatch-"+dateOnly(from)+"-to-"+dateOnly(to-1)+".json";link.click();
+  setTimeout(()=>URL.revokeObjectURL(href),60000);
+  show("result",frames.length+" snapshots matched the index. Verify the saved file below.");
+ }catch(e){show("result",signal.aborted?"Stopped. No partial archive saved.":e.message,true)}
+ finally{el("stop").hidden=true;el("save").disabled=false}
+};
+el("file").onchange=async()=>{
+ const file=el("file").files[0];if(!file)return;
+ try{
+  const {data,sha256}=JSON.parse(await file.text());
+  validate(data);
+  requireOK(await checksum(data)===sha256,"Checksum mismatch. Preserve the original and export again.");
+  show("verify","Verified "+data.frames.length+" snapshots · "+new Date(data.frames[0].checked).toISOString()+" to "+new Date(data.frames.at(-1).checked).toISOString());
+ }catch(e){show("verify","Verification failed. "+e.message,true)}
+};
+</script></body></html>

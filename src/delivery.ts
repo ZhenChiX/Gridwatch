@@ -3,14 +3,15 @@ import { checkPayload } from "./live.ts";
 import type { WindowFile } from "./history.ts";
 
 export const poll = 300000;
-const url =
-  import.meta.env?.VITE_GRIDWATCH_SUMMARY_URL ||
+export const workerUrl = import.meta.env?.VITE_GRIDWATCH_SUMMARY_URL;
+export const summaryUrl =
+  workerUrl ||
   "https://raw.githubusercontent.com/ZhenChiX/Gridwatch/gridwatch-data/latest.json";
 export async function readSummary(
   now: number,
   manual: boolean,
   previous?: WindowFile,
-  endpoint = url,
+  endpoint = summaryUrl,
 ) {
   // Share one cache key among visitors per window, rather than a unique URL
   // per visitor. Manual checks use a shorter, still shared, window.

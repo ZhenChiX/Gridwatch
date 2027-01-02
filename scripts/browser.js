@@ -212,7 +212,7 @@ try {
       sno: { state: "unavailable", modified: null, rows: [] },
     },
   };
-  await page.route("https://raw.githubusercontent.com/**/latest.json*", (r) =>
+  await page.route("**/latest.json*", (r) =>
     r.fulfill(reply ?? { json: live }),
   );
   await page.goto(server.resolvedUrls.local[0]);

@@ -46,7 +46,7 @@ async function snohomish() {
     );
   });
 }
-export async function collectFile(previous) {
+export async function collectFile(previous, includeHistory = true) {
   let old;
   if (previous !== undefined) {
     try {
@@ -87,5 +87,5 @@ export async function collectFile(previous) {
   }
   // Publish failures too. A failed check has no counts, but it records why
   // collection stopped and persists cooldowns across ephemeral runners.
-  return old ? rolling(data, old) : data;
+  return old && includeHistory ? rolling(data, old) : data;
 }
