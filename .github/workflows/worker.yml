@@ -1,0 +1,37 @@
+name: Deploy Gridwatch Worker
+on:
+  push:
+    branches: [cloudflare-collector]
+    paths: ['.github/gridwatch-stage']
+permissions:
+  contents: read
+concurrency:
+  group: deploy-gridwatch-worker
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test && npm run worker:check
+      - name: Provision D1 and deploy selected mode
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          case "$(cat .github/gridwatch-stage)" in
+            standby) enabled=false ;;
+            live) enabled=true ;;
+            *) exit 1 ;;
+          esac
+          node scripts/prepare-worker.js
+          npx --no-install wrangler d1 migrations apply gridwatch-data --remote --config wrangler.deploy.json
+          npx --no-install wrangler deploy --config wrangler.deploy.json --var "COLLECTION_ENABLED:$enabled"

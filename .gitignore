@@ -165,3 +165,8 @@ data/cache/
 artifacts/
 test-results/
 *.tsbuildinfo
+
+# Local Worker state and credentials
+.wrangler/
+.dev.vars*
+wrangler.deploy.json

@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "gridwatch-collector",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "triggers": { "crons": ["7,22,37,52 * * * *"] },
+  "vars": { "COLLECTION_ENABLED": "false" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gridwatch-data",
+      "migrations_dir": "worker/migrations"
+    }
+  ]
+}

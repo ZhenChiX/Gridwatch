@@ -4,18 +4,20 @@ import type { WindowFile } from "./history.ts";
 
 export const poll = 300000;
 const url =
+  import.meta.env?.VITE_GRIDWATCH_SUMMARY_URL ||
   "https://raw.githubusercontent.com/ZhenChiX/Gridwatch/gridwatch-data/latest.json";
 export async function readSummary(
   now: number,
   manual: boolean,
   previous?: WindowFile,
+  endpoint = url,
 ) {
   // Share one cache key among visitors per window, rather than a unique URL
   // per visitor. Manual checks use a shorter, still shared, window.
   const key = manual
     ? "retry=" + Math.floor(now / 30000)
     : "window=" + Math.floor(now / poll);
-  const response = await request(url + "?" + key, { cache: "no-cache" });
+  const response = await request(endpoint + "?" + key, { cache: "no-cache" });
   const next = await decode(async () => checkPayload(await response.json()));
   if (next.checked > now + poll) throw new RequestError({ kind: "future" });
   if (previous && previous.checked > next.checked)

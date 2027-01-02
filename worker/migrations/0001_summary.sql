@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS summary (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  lease INTEGER NOT NULL DEFAULT 0,
+  checked INTEGER NOT NULL DEFAULT 0,
+  body TEXT CHECK (body IS NULL OR json_valid(body))
+);
+INSERT OR IGNORE INTO summary (id) VALUES (1);

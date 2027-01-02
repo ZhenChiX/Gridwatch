@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/refresh.yml', 'scripts/collect.js', 'src/collector.ts', 'src/failure.ts', 'src/live.ts', 'src/history.ts', 'src/weather.ts']
+    paths: ['.github/workflows/refresh.yml', 'scripts/collect.js', 'worker/collect.js', 'src/collector.ts', 'src/failure.ts', 'src/live.ts', 'src/history.ts', 'src/weather.ts']
 permissions:
   contents: read
 concurrency:

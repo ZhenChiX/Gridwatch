@@ -5,7 +5,12 @@ import { keys } from "../src/model.ts";
 import { condition, monitor, feedLabel } from "../src/monitor.ts";
 
 try {
-  const file = await readSummary(Date.now(), false);
+  const file = await readSummary(
+    Date.now(),
+    false,
+    undefined,
+    process.env.GRIDWATCH_SUMMARY_URL,
+  );
   const now = Date.now();
   const status = condition(file, now);
   const events = monitor(file, now).records[0]?.events ?? [];
