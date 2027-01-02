@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.5.0 · 2027-01-02
+
+- [Replay saved checks](docs/HISTORY.md) from a Pacific date or the recent window. Hold the selected time while live polling continues.
+- Filter regional increases, decreases, sharp changes and missing coverage. Export the matching checks or map one observation.
+- Inspect places and change the radius directly on the map. Keep the printable brief and live monitoring in separate views.
+- Reuse the deployed D1 API. No database migration, secret changes or schedule changes are required for the v0.4.7 production installation.
+
 ## 0.4.7 · 2027-01-02
 
 - Point the map and freshness probe at the shared Cloudflare Worker. Keep GitHub Pages for static delivery.

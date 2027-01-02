@@ -1,3 +1,4 @@
+import { Trends, type Timeline } from "./Timeline";
 import { SourceInfo } from "./SourceInfo";
 import { metricNote } from "./sourceNotes";
 import { useState } from "react";
@@ -107,6 +108,8 @@ function download(rows: Row[], checked: number) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 type Props = {
+  timeline: Timeline;
+  replayOnMap: () => void;
   rows: Row[];
   checked: number;
   label: string;
@@ -117,6 +120,8 @@ type Props = {
   page: (typeof analyticsPages)[number];
 };
 export default function Analytics({
+  timeline,
+  replayOnMap,
   rows,
   checked,
   label,
@@ -151,7 +156,11 @@ export default function Analytics({
             {label}
           </span>
           <span>
-            {archive ? "Fixed historical example" : "15 min collection target"}
+            {timeline.pinned
+              ? "Historical snapshot"
+              : archive
+                ? "Fixed historical example"
+                : "15 min collection target"}
           </span>
           <span>{included.length} of 3 feeds selected and reporting</span>
         </div>
@@ -162,6 +171,7 @@ export default function Analytics({
         <Districts />
       ) : page === "gis-review" ? (
         <Review
+          replay={!!timeline.pinned}
           key={checked + included.join()}
           {...{ rows, checked, locate, empty }}
         />
@@ -187,6 +197,7 @@ export default function Analytics({
               </div>
             ))}
           </div>
+          {!archive && <Trends t={timeline} open={replayOnMap} />}
           {rows.length ? (
             <>
               <div className="charthead overviewHead">

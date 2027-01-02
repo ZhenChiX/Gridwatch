@@ -104,7 +104,7 @@ export function compare(
 export function reviewGeo(
   rows: Row[],
   checked: number,
-  mode: "archive" | "live",
+  mode: "archive" | "live" | "replay",
   flags: Record<string, string>,
 ) {
   return {

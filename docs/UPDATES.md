@@ -6,6 +6,10 @@
 
 [System status](https://zhenchix.github.io/Gridwatch/#status) shows recent checks, missing intervals and provider results. See [monitoring and incident response](MONITORING.md) for the December 31 investigation and standalone check.
 
+## Historical checks
+
+[History and replay](HISTORY.md) explains Pacific dates, saved checks and coverage-aware comparisons. A selected replay remains fixed while live monitoring continues.
+
 ## Source panels
 
 The **ⓘ** buttons explain each measure, its units, publisher, processing steps, limits and links. Hover or focus for a summary. Click, tap or press Enter for details. Escape dismisses the tooltip or closes the active panel. Closing a source opened inside Analytics keeps the current study tab and filters intact.
@@ -57,7 +61,7 @@ The first v0.3 [collector run](https://github.com/ZhenChiX/Gridwatch/actions/run
 
 ## Operations
 
-- The [release source](https://github.com/ZhenChiX/Gridwatch/tree/cloudflare-collector) includes the [Worker](WORKER.md). The old GitHub collector is disabled. The former gridwatch-data branch is a historical record.
+- The [release source](https://github.com/ZhenChiX/Gridwatch/tree/main) includes the [Worker](WORKER.md). The old GitHub collector is disabled. The former gridwatch-data branch is a historical record.
 - The Worker deduplicates incidents within each utility and groups by nearest place and cause. D1 stores source status, timestamps, grouped impacts and weather with every saved observation. The latest response includes up to 95 previous checks from the last day. Query older checks with the history API.
 - GitHub Pages serves the [gh-pages branch](https://github.com/ZhenChiX/Gridwatch/tree/gh-pages) root. Data updates do not rebuild the frontend. For UI changes run `npm ci`, `npm run check` and `npm run test:browser`. Publish the contents of `dist/` plus `.nojekyll` to that branch. Keep the source and data branches separate.
 - For a delay, inspect Worker logs and compare health with the last two snapshots. For an intentional pause set COLLECTION_ENABLED to false. Disable manual access separately by removing MANUAL_REFRESH_KEY. See [recovery](MONITORING.md).

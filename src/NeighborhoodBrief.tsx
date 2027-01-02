@@ -25,7 +25,6 @@ import { fmt, utilities, type Key, type Snapshot } from "./model";
 import { SourceInfo } from "./SourceInfo";
 import { metricNote } from "./sourceNotes";
 import { archive } from "./useReports";
-import "./brief.css";
 
 function Locator({ data: b }: { data: BriefData }) {
   const scale = 119 / b.radius;
@@ -124,7 +123,15 @@ export default function NeighborhoodBrief({
       window.removeEventListener("beforeprint", beforePrint);
     };
   }, []);
-  const b = createBrief(snapshot, available, archive, origin, miles, now);
+  const replay = status === "Replay";
+  const b = createBrief(
+    snapshot,
+    available,
+    archive,
+    origin,
+    miles,
+    replay ? snapshot.checked : now,
+  );
   useEffect(() => {
     setNotice("");
     setManual("");
@@ -141,7 +148,7 @@ export default function NeighborhoodBrief({
       archive,
       origin,
       miles,
-      Date.now(),
+      replay ? snapshot.checked : Date.now(),
     );
     const value = link
       ? new URL(briefHash(origin[0], miles), location.href).href
@@ -203,10 +210,12 @@ export default function NeighborhoodBrief({
             <Copy />
             Copy brief
           </button>
-          <button onClick={() => copy(true)}>
-            <Link2 />
-            Copy link
-          </button>
+          {!replay && (
+            <button onClick={() => copy(true)}>
+              <Link2 />
+              Copy link
+            </button>
+          )}
           <button className="export" onClick={() => window.print()}>
             <Printer />
             Print / PDF
@@ -215,9 +224,11 @@ export default function NeighborhoodBrief({
       </div>
       <div className="briefFeedback" role="status">
         {notice ||
-          (archive
-            ? "A link reopens this historical example."
-            : "A link reopens this area with the latest available data. Copy the brief to keep this check.")}
+          (replay
+            ? "Copy or print to keep this historical check."
+            : archive
+              ? "A link reopens this historical example."
+              : "A link reopens this area with the latest available data. Copy the brief to keep this check.")}
       </div>
       {manual && (
         <textarea
@@ -242,7 +253,9 @@ export default function NeighborhoodBrief({
             {b.name} <span>· {miles} mi</span>
           </h2>
           <div
-            className={archive || !b.totals ? "briefTime caution" : "briefTime"}
+            className={
+              replay || archive || !b.totals ? "briefTime caution" : "briefTime"
+            }
           >
             {headline(b, status)}
           </div>

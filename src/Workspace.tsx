@@ -144,7 +144,7 @@ export function Workspace<T extends Page>({
           </button>
         </div>
       </div>
-      <div className="workspaceNav">
+      <div className="workspaceNav" hidden={!tabs.length}>
         <div
           className="workWidth"
           role="navigation"

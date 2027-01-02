@@ -3,6 +3,7 @@ import { metricNote, territories, basemap } from "./sourceNotes";
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import {
+  X,
   ArrowUpRight,
   ChevronDown,
   Layers,
@@ -12,8 +13,8 @@ import {
   Scan,
   Search,
 } from "lucide-react";
-import { colors, fmt, grade, utilities, type Area } from "./model";
-import { briefHash } from "./brief";
+import { colors, fmt, grade, utilities, type Area, type Key } from "./model";
+import { briefHash, offset, ranges, type Miles } from "./brief";
 import { places } from "./places";
 import { archive } from "./useReports";
 
@@ -27,49 +28,11 @@ function home(map: L.Map) {
     { animate: false },
   );
 }
-function popup(map: L.Map, area: Area, label: string) {
-  const content = document.createElement("div");
-  content.className = "popup";
-  const add = (tag: string, text: string) => {
-    const el = document.createElement(tag);
-    el.textContent = text;
-    content.append(el);
-  };
-  add("small", label);
-  add("h3", "Near " + area.name);
-  add(
-    "strong",
-    fmt(area.affected) +
-      " affected · " +
-      area.reports +
-      (area.reports === 1 ? " report" : " reports"),
-  );
-  for (const r of area.rows)
-    add(
-      "p",
-      utilities[r.key].name + " · " + r.cause + " (" + fmt(r.affected) + ")",
-    );
-  add("small", "Grouped by nearest place. Location is approximate.");
-  const link = document.createElement("a");
-  link.href = briefHash(area.name, 1);
-  link.className = "popupBrief";
-  link.textContent = "Open neighborhood brief";
-  content.append(link);
-  L.popup({
-    maxWidth: 260,
-    maxHeight: 230,
-    autoPanPaddingTopLeft: [18, 84],
-    autoPanPaddingBottomRight: [18, 100],
-  })
-    .setLatLng(area)
-    .setContent(content)
-    .openOn(map);
-}
 function draw(
   map: L.Map,
   markers: L.LayerGroup,
   areas: Area[],
-  timestamp: string,
+  inspect: (place: string) => void,
 ) {
   markers.clearLayers();
   const zoom = map.getZoom();
@@ -107,13 +70,14 @@ function draw(
     });
     marker
       .on("click", () => {
-        if (items.length === 1) popup(map, items[0], timestamp);
+        if (items.length === 1) inspect(items[0].name);
         else map.setView(items[0], Math.min(18, zoom + 1.75));
       })
       .addTo(markers);
   }
 }
 type Props = {
+  available: Key[];
   areas: Area[];
   focus: Area | null;
   reset: number;
@@ -121,6 +85,7 @@ type Props = {
   checked: number;
 };
 export default function OutageMap({
+  available,
   areas,
   focus,
   reset,
@@ -135,6 +100,21 @@ export default function OutageMap({
   const [showTerritories, toggle] = useState(false);
   const [dark, setDark] = useState(false);
   const [warning, warn] = useState("");
+  const [place, inspect] = useState("");
+  const [radius, within] = useState<Miles>(1);
+  const center = places.find((p) => p[0] === place);
+  const selected = center
+    ? areas.filter(
+        (a) => offset(center, [a.name, a.lat, a.lng]).miles <= radius,
+      )
+    : [];
+  const counts = selected.reduce(
+    (sum, a) => ({
+      reports: sum.reports + a.reports,
+      affected: sum.affected + a.affected,
+    }),
+    { reports: 0, affected: 0 },
+  );
   const results = places
     .filter(([name]) => name.toLowerCase().includes(query.toLowerCase().trim()))
     .slice(0, 6);
@@ -171,13 +151,22 @@ export default function OutageMap({
           warn("Basemap unavailable. Area totals are still available.");
       })
       .addTo(map);
+    const resize = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+    resize.observe(node.current!);
+    map.on("click", () => inspect(""));
     const close = (e: MouseEvent) => {
       if (!(e.target as Element).closest("#toolbar,#options,.sourcePanel"))
         open(null);
     };
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector(".sourcePanel[open]"))
+      if (
+        e.key === "Escape" &&
+        !node.current?.closest("[inert]") &&
+        !document.querySelector("dialog[open]")
+      ) {
         open(null);
+        inspect("");
+      }
       if (
         e.key === "/" &&
         document.activeElement !== input.current &&
@@ -193,6 +182,7 @@ export default function OutageMap({
     return () => {
       document.removeEventListener("click", close);
       document.removeEventListener("keydown", key);
+      resize.disconnect();
       map.remove();
       ref.current = null;
     };
@@ -200,7 +190,7 @@ export default function OutageMap({
   useEffect(() => {
     const map = ref.current!,
       markers = L.layerGroup().addTo(map);
-    const redraw = () => draw(map, markers, areas, label);
+    const redraw = () => draw(map, markers, areas, inspect);
     map.closePopup();
     redraw();
     map.on("zoomend", redraw);
@@ -248,7 +238,49 @@ export default function OutageMap({
       group.remove();
     };
   }, [showTerritories]);
+  useEffect(() => {
+    if (!center) return;
+    const map = ref.current!;
+    const ring = L.circle([center[1], center[2]], {
+      radius: radius * 1609.344,
+      color: "#2859d1",
+      weight: 2,
+      fillOpacity: 0.06,
+      dashArray: "5 5",
+      interactive: false,
+    }).addTo(ref.current!);
+    const position = () => {
+      const panel =
+        node.current?.parentElement?.querySelector(".placeInspector");
+      if (!panel) return;
+      const phone = window.innerWidth <= 780 && window.innerHeight > 470;
+      const size = map.getSize();
+      const padding = phone
+        ? L.point(12, 66)
+        : L.point(panel.clientWidth + 36, 78);
+      const bottom = phone
+        ? L.point(12, Math.min(size.y - 120, panel.clientHeight + 82))
+        : L.point(24, 30);
+      if (
+        size.x > padding.x + bottom.x + 60 &&
+        size.y > padding.y + bottom.y + 40
+      )
+        map.fitBounds(ring.getBounds(), {
+          animate: false,
+          paddingTopLeft: padding,
+          paddingBottomRight: bottom,
+          maxZoom: 13,
+        });
+    };
+    position();
+    map.on("resize", position);
+    return () => {
+      map.off("resize", position);
+      ring.remove();
+    };
+  }, [center, radius]);
   function resetMap() {
+    inspect("");
     home(ref.current!);
     setQuery("");
     open(null);
@@ -261,10 +293,11 @@ export default function OutageMap({
     const map = ref.current!;
     setQuery("");
     map.setView(focus, 13, { animate: false });
-    popup(map, focus, label);
+    inspect(focus.name);
   }, [focus]);
   function search([name, lat, lng]: (typeof places)[number]) {
     ref.current!.closePopup().setView([lat, lng], 12, { animate: false });
+    inspect(name);
     setQuery(name);
     open(null);
     input.current?.blur();
@@ -277,6 +310,60 @@ export default function OutageMap({
         className={dark ? "dark" : ""}
         aria-label="Outages grouped by nearby place"
       />
+      {center && (
+        <div
+          className="popup placeInspector floating"
+          role="region"
+          aria-label="Neighborhood inspector"
+        >
+          <button aria-label="Close inspector" onClick={() => inspect("")}>
+            <X />
+          </button>
+          <small>{label}</small>
+          <h3>{place}</h3>
+          <div className="miChoice">
+            <span>Label radius</span>
+            {ranges.map((r) => (
+              <button
+                key={r}
+                aria-pressed={radius === r}
+                onClick={() => within(r)}
+              >
+                {r} mi
+              </button>
+            ))}
+          </div>
+          <strong>
+            {available.length
+              ? fmt(counts.affected) +
+                " est. affected · " +
+                fmt(counts.reports) +
+                " " +
+                (counts.reports === 1 ? "report" : "reports")
+              : "No selected feeds reporting"}
+          </strong>
+          <div className="placeCounts">
+            {selected.flatMap((a) =>
+              a.rows.map((r) => (
+                <div key={JSON.stringify([a.name, r.key, r.cause])}>
+                  <span>
+                    {a.name} · {r.cause}
+                    <small>{utilities[r.key].name}</small>
+                  </span>
+                  <b>{fmt(r.affected)}</b>
+                </div>
+              )),
+            )}
+          </div>
+          <small>
+            {available.length}/3 feeds selected and reporting. Radius covers
+            place labels only.
+          </small>
+          <a className="popupBrief" href={briefHash(place, radius)}>
+            Full brief · all reporting feeds <ArrowUpRight />
+          </a>
+        </div>
+      )}
       {warning && (
         <div role="status" className="warning">
           {warning}

@@ -226,6 +226,7 @@ try {
   );
   await page.keyboard.press("Escape");
   await page.locator(".mapFrame:not([inert])").waitFor();
+  await press("Analytics");
   await press("Area study");
   await workspace.waitFor();
   await page.getByText(/Waiting for another comparable check/).waitFor();

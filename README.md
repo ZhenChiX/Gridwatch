@@ -8,6 +8,12 @@ Explore reported outages around Puget Sound. Select utilities, compare nearby pl
 
 [Utility research and methods](docs/RESEARCH.md) · [Technology and architecture](docs/TECH_STACK.md) · [Data sources and limitations](docs/DATA.md) · [Milestones](docs/ROADMAP.md) · [Release notes](CHANGELOG.md)
 
+## History and replay · v0.5.0
+
+Choose **History** on the [map](https://zhenchix.github.io/Gridwatch/) to step through saved checks or pick a Pacific date. Select a place to inspect nearby reports without leaving the map. In [Analytics](https://zhenchix.github.io/Gridwatch/#analytics), compare regional estimates, filter for sharp changes or missing coverage, then open a row on the map or export a CSV.
+
+[History, calculations and storage](docs/HISTORY.md) · [Worker endpoints](docs/WORKER.md) · [Live monitoring](https://zhenchix.github.io/Gridwatch/#status)
+
 ## Cloudflare handoff · v0.4.7
 
 [Worker health](https://gridwatch-data.techdemo.workers.dev/api/v1/health) · [Recent snapshots](https://gridwatch-data.techdemo.workers.dev/api/v1/history) · [Operator guide](docs/WORKER.md)

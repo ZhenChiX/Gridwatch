@@ -230,7 +230,7 @@ export default function SystemStatus({ health }: { health: Health }) {
         <a
           href={
             workerUrl
-              ? "https://github.com/ZhenChiX/Gridwatch/blob/cloudflare-collector/docs/MONITORING.md"
+              ? "https://github.com/ZhenChiX/Gridwatch/blob/main/docs/MONITORING.md"
               : "https://github.com/ZhenChiX/Gridwatch/blob/main/docs/MONITORING.md"
           }
           target="_blank"

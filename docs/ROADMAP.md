@@ -13,6 +13,7 @@ The first goal is a defensible area comparison and a repeatable map request work
 | 0.4.5 | Printable local brief with utility reporting links and a reproducible place selection | [Community request and subtotal checks](NEIGHBORHOOD-BRIEF.md) |
 | 0.4.6 | Identify delays, failed requests, recoveries and volume anomalies | [Status log and monitor](MONITORING.md) |
 | 0.4.7 | Switch live reads to Cloudflare and store snapshots in D1 | [Worker and history API](WORKER.md) |
+| 0.5.0 | Pacific-date replay, regional changes, CSV and map inspector | [History and validation](HISTORY.md) |
 
 ## Next five working days
 
@@ -33,15 +34,11 @@ The first goal is a defensible area comparison and a repeatable map request work
 
 **Exit test** — Publish a coverage report and reconciliation results. No district has an inferred construction date or condition grade.
 
-## v0.5 · History and map inspection
+## v0.5.x · Operational follow-up
 
-The API is in place. Remaining work includes selecting a recorded time from the header, returning to live mode, comparing changes in Analytics with coverage and gap checks, and bringing the neighborhood brief into the map inspector. Verify unattended scheduling and recovery before release.
-
-- Preserve the observation contract in [architecture](TECH_STACK.md). Add a versioned endpoint for bounded time ranges with feed status, observation times, source versions and missing intervals.
-- Evaluate a monitored scheduler with per-provider budgets, timeout handling, Retry-After support and alerting. Cache public summaries independently of user traffic. Move history out of the latest payload as it grows.
-- Add contract tests for multiple pages, failed providers, zero observations, replay and out-of-order delivery. Compare hosting cost and rollback options before deployment.
-
-**Exit test** — The static fixture and an API response produce identical place rows, filters and comparisons. A stale or missing source is visible and a page reload generates no utility calls.
+- Compare a week of scheduled events with saved observations. Review skipped runs, response size and D1 growth. Measure actual history retention capacity and practice export verification.
+- Add an independent alert destination when configured. Review alert thresholds against observations during a storm.
+- Review keyboard interaction and map readability with users. Keep unavailable feeds distinct from observed zeros.
 
 ## v0.6 · PostgreSQL and PostGIS
 

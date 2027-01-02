@@ -22,7 +22,7 @@ export type Note = {
   links: Pair[];
   metadata?: string;
 };
-const repo = "https://github.com/ZhenChiX/Gridwatch/blob/cloudflare-collector/";
+const repo = "https://github.com/ZhenChiX/Gridwatch/blob/main/";
 const methods: Pair = ["Research and methods", repo + "docs/RESEARCH.md"];
 const data: Pair = ["Data and provenance", repo + "docs/DATA.md"];
 const infra: Pair = ["Layer methods", repo + "docs/INFRASTRUCTURE.md"];
@@ -33,7 +33,7 @@ const canopy: Pair = [
 const lines: Pair = ["City Light lines", arcItem("lines")];
 const timing = (time?: number) => (time ? stamp(time) : "Unavailable");
 const collected = (t: number, archive: boolean): Pair => [
-  archive ? "Archive capture" : "Last collection",
+  archive ? "Archive capture" : "Collection time",
   timing(t),
 ];
 const layerMethod: Record<Source, [string, string]> = {
@@ -240,7 +240,7 @@ export function metricNote(
       caveat +
       (archive
         ? " This example stays fixed."
-        : " Gridwatch hides totals after 45 minutes without a fresh collection."),
+        : " Live totals expire after 45 minutes. Replay holds the selected check until you return live."),
     links: [
       data,
       ["Update guide", repo + "docs/UPDATES.md"],

@@ -1,4 +1,4 @@
-# Technology and architecture · v0.4.7
+# Technology and architecture · v0.5.0
 
 ## Decisions
 
@@ -63,12 +63,12 @@ The basemap requires an internet connection and sends tile requests for the visi
 | `scripts/snapshot.js` | Optional adapter for a local normalized capture |
 | `tests/model.test.js`, `tests/live.test.js`, `scripts/browser.js` | Offline regression checks and browser smoke test |
 
-## Moving from files to a service
+## Snapshot delivery and replay
 
-- `src/history.ts` normalizes the file and fixed examples to an ordered list of observations. An observation contains a UTC millisecond timestamp, reporting utility keys, rows and optional station readings represented by a possibly empty array. The current file adds optional wind and a flat history of up to 95 older collections. The current collection stays at the root for v0.2 compatibility. Git keeps prior public commits even after observations leave the rolling window.
+- `src/history.ts` normalizes the file and fixed examples to an ordered list of observations. An observation contains a UTC millisecond timestamp, reporting utility keys, rows and optional station readings represented by a possibly empty array. The current file adds optional wind and a flat history of up to 95 older collections. The current collection stays at the root for v0.2 compatibility. D1 retains earlier observations independently of that rolling window.
 - `src/weather.ts` validates station identifiers, coordinates, speeds and times. A missing weather response cannot suppress good outage data. Fixed sample weather was backfilled by observation time and may have arrived after the original collection.
 - `src/study.ts` consumes observations without network or storage dependencies. It applies coverage and cause rules, joins label points to historical districts and creates GIS review exports. `src/AreaTools.tsx` renders these results. `tests/study.test.js` covers comparison, weather, spatial matching, retention and export.
-- A future adapter can replace the file fetch in `src/delivery.ts` with a versioned API, validate the response and pass the same observation list to the views. Preserve ordering, UTC units, the unavailable versus zero distinction, place index version and layer dates. Never mix archived and live observations.
+- `src/replay.ts` queries the versioned D1 history API by Pacific day and verifies selected snapshots. `src/Timeline.tsx` handles paging, selection, filters and export. See [History](HISTORY.md) for coverage and gap rules.
 - Static layers are rebuilt by `scripts/canopy.js` and `scripts/district-lines.js`. See the [method and Seattle notice](RESEARCH.md#computation-and-limits) before redistributing. The mini-map displays projected district rings in SVG with the same selection available through buttons.
 
 ## Page navigation
@@ -79,4 +79,4 @@ Leaflet stays mounted and sized while the map is hidden and inert. This retains 
 
 ## Hosting
 
-Build with `npm ci && npm run check`. Publish only the contents of `dist/`. Static hosts must serve the JavaScript modules and GeoJSON over HTTP. The [infrastructure map](INFRASTRUCTURE.md) requires HTTPS connections to services.arcgis.com for the six public layers. The current outage view needs cross-origin access to raw.githubusercontent.com. No server endpoints are needed on the hosting origin. If a host uses a restrictive content security policy, allow tile images from `https://server.arcgisonline.com`. Keep raw captures outside the published directory. Roll back by redeploying a previously validated build.
+Build with `npm ci && npm run check`. Publish only the contents of `dist/`. Static hosts must serve the JavaScript modules and GeoJSON over HTTP. The [infrastructure map](INFRASTRUCTURE.md) requires HTTPS connections to services.arcgis.com for the six public layers. The current outage view needs cross-origin access to gridwatch-data.techdemo.workers.dev. No server endpoints are needed on the hosting origin. If a host uses a restrictive content security policy, allow tile images from `https://server.arcgisonline.com`. Keep raw captures outside the published directory. Roll back by redeploying a previously validated build.

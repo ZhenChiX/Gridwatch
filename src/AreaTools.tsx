@@ -406,11 +406,12 @@ export function Districts() {
   );
 }
 export function Review({
+  replay,
   rows,
   checked,
   locate,
   empty,
-}: Locate & { checked: number; empty: string }) {
+}: Locate & { checked: number; empty: string; replay: boolean }) {
   const [cause, setCause] = useState("All"),
     [query, search] = useState(""),
     [flags, flag] = useState<Record<string, string>>({});
@@ -428,7 +429,7 @@ export function Review({
     const data = reviewGeo(
       matches,
       checked,
-      archive ? "archive" : "live",
+      replay ? "replay" : archive ? "archive" : "live",
       flags,
     );
     const url = URL.createObjectURL(

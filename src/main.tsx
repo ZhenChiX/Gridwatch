@@ -1,3 +1,6 @@
+import { TimeBar, useTimeline } from "./Timeline";
+import { currentView } from "./live";
+import { observation, day } from "./history";
 import { workerUrl } from "./delivery";
 import {
   CheckAgain,
@@ -11,7 +14,13 @@ import { metricNote, utilityNote } from "./sourceNotes";
 import "@fontsource-variable/inter/index.css";
 import "leaflet/dist/leaflet.css";
 import "./style.css";
-import { useMemo, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowDownWideNarrow,
@@ -22,6 +31,7 @@ import {
   CircleHelp,
   Clock3,
   FileText,
+  History,
   Info,
   Map as MapIcon,
   MapPinned,
@@ -49,6 +59,8 @@ import OutageMap from "./OutageMap";
 import Analytics from "./Analytics";
 import "./infrastructure.css";
 import "./workspace.css";
+import "./brief.css";
+import "./timeline.css";
 import { useWorkspace, Workspace, analyticsPages } from "./Workspace";
 import { lazy, Suspense } from "react";
 const NeighborhoodBrief = lazy(() => import("./NeighborhoodBrief"));
@@ -61,11 +73,13 @@ function feedStatus(
 ) {
   if (key === "pse") return "Link only";
   if (available.includes(key))
-    return status === "Cached"
-      ? "Cached"
-      : status === "Archive"
-        ? "Archived"
-        : "Reporting";
+    return status === "Replay"
+      ? "Recorded"
+      : status === "Cached"
+        ? "Cached"
+        : status === "Archive"
+          ? "Archived"
+          : "Reporting";
   return status === "Stale" || status === "Checking feeds…"
     ? status
     : "Unavailable";
@@ -84,7 +98,12 @@ function Coverage({
   return (
     <>
       <h1>Data & coverage</h1>
-      {archive ? (
+      {status === "Replay" ? (
+        <p>
+          Historical snapshot · {stamp(snapshot.checked)} · {available.length}/3
+          feeds. Return live to see current conditions.
+        </p>
+      ) : archive ? (
         <p>Archived example · {stamp(snapshot.checked)}</p>
       ) : (
         <CollectionHealth health={health} checked={snapshot.checked} />
@@ -112,7 +131,9 @@ function Coverage({
             {key === "pse"
               ? "Link only"
               : !available.includes(key)
-                ? lastResult(health, key)
+                ? status === "Replay"
+                  ? "Unavailable at this check"
+                  : lastResult(health, key)
                 : snapshot.sources[key]
                   ? "Edited " + stamp(snapshot.sources[key])
                   : "Checked " + stamp(snapshot.checked)}
@@ -124,7 +145,7 @@ function Coverage({
         source is excluded.{" "}
         {archive
           ? "Tacoma shows its layer edit."
-          : "Shared data expires after 45 minutes."}{" "}
+          : "Live totals expire after 45 minutes. Replays keep their recorded time."}{" "}
         PSE and county totals are excluded. Some underground networks are absent
         from Seattle’s map.
       </p>
@@ -144,7 +165,7 @@ function Coverage({
         <a
           href={
             workerUrl
-              ? "https://github.com/ZhenChiX/Gridwatch/blob/cloudflare-collector/docs/UPDATES.md"
+              ? "https://github.com/ZhenChiX/Gridwatch/blob/main/docs/UPDATES.md"
               : "https://github.com/ZhenChiX/Gridwatch/blob/main/docs/UPDATES.md"
           }
           target="_blank"
@@ -239,21 +260,41 @@ function AreaList({
   );
 }
 function App() {
-  const { snapshot, observations, available, stale, failed, waiting, health } =
-    useReports();
-  const status = archive
-    ? "Archive"
-    : waiting
-      ? "Checking feeds…"
-      : stale
-        ? "Stale"
-        : failed
-          ? snapshot.checked
-            ? "Cached"
-            : "Update failed"
-          : available.length
-            ? "Checked"
-            : "Feeds unavailable";
+  const reports = useReports();
+  const { health } = reports;
+  const timeline = useTimeline(health.payload);
+  const { pinned } = timeline;
+  const [historyOpen, showHistory] = useState(false);
+  const replayView = useMemo(
+    () => (pinned ? currentView(pinned, pinned.checked) : null),
+    [pinned],
+  );
+  const { snapshot, available, stale } = replayView ?? reports;
+  const failed = !pinned && reports.failed,
+    waiting = !pinned && reports.waiting;
+  const observations = pinned
+    ? [
+        ...timeline.frames.filter(
+          (f) => f.checked < pinned.checked && f.checked > pinned.checked - day,
+        ),
+        pinned,
+      ].map(observation)
+    : reports.observations;
+  const status = pinned
+    ? "Replay"
+    : archive
+      ? "Archive"
+      : waiting
+        ? "Checking feeds…"
+        : stale
+          ? "Stale"
+          : failed
+            ? snapshot.checked
+              ? "Cached"
+              : "Update failed"
+            : available.length
+              ? "Checked"
+              : "Feeds unavailable";
   const label =
     status + (snapshot.checked ? " · " + stamp(snapshot.checked) : "");
   const [selection, select] = useState<Key[]>([...keys]);
@@ -261,6 +302,22 @@ function App() {
   const [focus, focusOn] = useState<Area | null>(null);
   const [reset, setReset] = useState(0);
   const workspace = useWorkspace(analyticsPages);
+  // Ignore a slow snapshot read if its originating screen was left.
+  const screen = workspace.page;
+  useEffect(() => {
+    timeline.cancel();
+  }, [screen]);
+  const standalone =
+    !archive && (workspace.page === "status" || workspace.page === "brief");
+  const sections = archive
+    ? analyticsPages
+    : standalone
+      ? []
+      : analyticsPages.filter((p) => p !== "brief" && p !== "status");
+  function returnLive() {
+    timeline.live();
+    showHistory(false);
+  }
   const dialog = useRef<HTMLDialogElement>(null);
   const rows = useMemo(
     () => snapshot.rows.filter((r) => selection.includes(r.key)),
@@ -290,7 +347,14 @@ function App() {
   }
   return (
     <>
-      <div className="mapFrame" inert={!!workspace.page}>
+      <div
+        className={
+          "mapFrame" +
+          (historyOpen ? " withHistory" : "") +
+          (pinned ? " replay" : "")
+        }
+        inert={!!workspace.page}
+      >
         <header>
           <div className="brand">
             <img src="./bolt.svg" alt="" />
@@ -323,10 +387,25 @@ function App() {
               <ChartNoAxesColumn />
               Analytics
             </button>
-            <button onClick={() => workspace.go("area-study")}>
-              <MapPinned />
-              Area study
-            </button>
+            {archive ? (
+              <button onClick={() => workspace.go("area-study")}>
+                <MapPinned />
+                Area study
+              </button>
+            ) : (
+              <button
+                className="historyTab"
+                aria-expanded={historyOpen}
+                onClick={() => {
+                  if (historyOpen) returnLive();
+                  else showHistory(true);
+                  show(false);
+                }}
+              >
+                <History />
+                History
+              </button>
+            )}
           </nav>
           <div className="right">
             <button
@@ -344,33 +423,46 @@ function App() {
             >
               {label}
             </button>
-            <a id="mode" href={archive ? "./" : "?view=archive"}>
-              {archive ? "Live map" : "Archive"}
-            </a>
+            {archive ? (
+              <a id="mode" href="./">
+                Live map
+              </a>
+            ) : (
+              <button
+                id="mode"
+                title="View collection health"
+                onClick={() => workspace.go("status")}
+              >
+                Status
+              </button>
+            )}
             <button id="info" aria-label="Data sources" onClick={coverage}>
               <CircleHelp />
             </button>
           </div>
         </header>
+        {historyOpen && <TimeBar t={timeline} close={returnLive} />}
         <main className={panel ? "panel" : ""}>
           <aside>
             <div id="summary">
               <div className="sectionTitle">
                 <h1>Greater Seattle</h1>
                 <button id="coverage" onClick={coverage}>
-                  {archive
-                    ? "Archive"
-                    : waiting
-                      ? "Checking"
-                      : stale
-                        ? "Delayed"
-                        : failed
-                          ? status
-                          : !available.length
-                            ? "No data"
-                            : available.length < 3
-                              ? "Partial coverage"
-                              : "Coverage"}{" "}
+                  {pinned
+                    ? "Replay"
+                    : archive
+                      ? "Archive"
+                      : waiting
+                        ? "Checking"
+                        : stale
+                          ? "Delayed"
+                          : failed
+                            ? status
+                            : !available.length
+                              ? "No data"
+                              : available.length < 3
+                                ? "Partial coverage"
+                                : "Coverage"}{" "}
                   <Info />
                 </button>
               </div>
@@ -414,26 +506,30 @@ function App() {
               <Clock3 />
               <span>
                 <strong>
-                  {archive
-                    ? "Archived example"
-                    : waiting
-                      ? "Checking Gridwatch…"
-                      : stale
-                        ? "Last collection · " + health.age
-                        : failed
-                          ? snapshot.checked
-                            ? "Cached · " + health.age
-                            : "File check failed"
-                          : "Collected " + health.age}
+                  {pinned
+                    ? "Replay · " + stamp(snapshot.checked)
+                    : archive
+                      ? "Archived example"
+                      : waiting
+                        ? "Checking Gridwatch…"
+                        : stale
+                          ? "Last collection · " + health.age
+                          : failed
+                            ? snapshot.checked
+                              ? "Cached · " + health.age
+                              : "File check failed"
+                            : "Collected " + health.age}
                 </strong>
                 <small>
-                  {archive
-                    ? "Switch to Live map for recent data"
-                    : stale
-                      ? "Totals hidden · See update details"
-                      : failed && !snapshot.checked
-                        ? "See update details"
-                        : "15 min target · " + available.length + "/3 feeds"}
+                  {pinned
+                    ? available.length + "/3 feeds · Historical snapshot"
+                    : archive
+                      ? "Switch to Live map for recent data"
+                      : stale
+                        ? "Totals hidden · See update details"
+                        : failed && !snapshot.checked
+                          ? "See update details"
+                          : "15 min target · " + available.length + "/3 feeds"}
                 </small>
               </span>
               <ChevronRight />
@@ -442,8 +538,7 @@ function App() {
               className="briefEntry"
               onClick={() => workspace.go("brief")}
             >
-              <FileText />
-              Neighborhood brief <ChevronRight />
+              <FileText /> Neighborhood brief <ChevronRight />
             </button>
             <section className="providers">
               <div className="sectionTitle">
@@ -548,6 +643,7 @@ function App() {
           </aside>
           <OutageMap
             checked={snapshot.checked}
+            available={available.filter((k) => selection.includes(k))}
             areas={areas}
             focus={focus}
             reset={reset}
@@ -579,7 +675,11 @@ function App() {
                     <div>File check · {describe(health.issue)}.</div>
                   )}
                   <div className="healthActions">
-                    <CheckAgain health={health} />
+                    {pinned ? (
+                      <button onClick={returnLive}>Return to live data</button>
+                    ) : (
+                      <CheckAgain health={health} />
+                    )}
                     <button onClick={coverage}>
                       Official maps &amp; details
                     </button>
@@ -594,7 +694,17 @@ function App() {
         </main>
       </div>
       {workspace.page && (
-        <Workspace {...workspace} title="Outage analytics">
+        <Workspace
+          {...workspace}
+          tabs={sections}
+          title={
+            standalone
+              ? workspace.page === "status"
+                ? "Live monitoring"
+                : "Neighborhood brief"
+              : "Outage analytics"
+          }
+        >
           {workspace.page === "status" ? (
             <Suspense fallback={<p role="status">Loading status…</p>}>
               <SystemStatus health={health} />
@@ -606,6 +716,13 @@ function App() {
           ) : (
             <Analytics
               page={workspace.page}
+              timeline={timeline}
+              replayOnMap={() => {
+                workspace.back();
+                showHistory(true);
+                show(false);
+                focusOn(null);
+              }}
               observations={observations}
               locate={(area) => {
                 workspace.back();

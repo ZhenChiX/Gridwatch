@@ -6,9 +6,9 @@
 
 “Can we give neighbors a dated update for the area around our meeting point, with a way to check their own utility?” Use this independent summary for general awareness. Confirm service, restoration or safety information with the appropriate authorities.
 
-1. On the outage map choose **Neighborhood brief** in the sidebar or **Overview** on your phone. A single place popup also opens its own brief. In Analytics choose **Brief**.
+1. Search a place or select a marker or nearby-place row. Choose a label radius in the map inspector, then **Full brief**. Or use **Neighborhood brief** in the sidebar. On phones the sidebar opens from **Overview**.
 2. Pick a named center and a one, two or three mile radius. Match the numbers in the diagram to the table. The center is number 1. The diagram faces north. Blue indicates reports assigned to that label.
-3. Check the timestamp, available feeds and affected estimate. **All reporting feeds count**, even if someone filtered the parent map. A recipient can reproduce this selection using just the link.
+3. Check the timestamp, available feeds and affected estimate. **All reporting feeds count**, even if someone filtered the parent map. A link preserves a location and radius. Replay offers copy and print for the selected check.
 4. **Copy brief** keeps that check as text for a message. **Copy link** opens the same center and radius with the latest available counts, or the fixed example in archive mode. If clipboard access fails, select the supplied text. **Print / PDF** produces a copy with the collection date, coverage and utility URLs. Check the print preview and keep the limitations with the figures.
 
 ## What the circle means

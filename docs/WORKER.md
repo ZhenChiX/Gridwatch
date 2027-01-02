@@ -16,6 +16,8 @@ A successful POST saves one check. HTTP 409 means another run holds the lease or
 
 ## Read API
 
+See [History and replay](HISTORY.md) for the v0.5 client, cursor rules and retention. The 30-day range limit is independent of data retention.
+
 - GET / returns the endpoint directory. GET /latest.json preserves the existing contract and 45-minute display rule. Clients must check the observation time and coverage even on HTTP 200.
 - GET /api/v1/health reports binding and schema readiness, collection setting, latest snapshot timestamp, feed states and storage when available. Enabled is a configuration setting. Verify Cron with advancing observations.
 - GET /api/v1/history?from=START&to=END&limit=96 returns newest first, inclusive start and exclusive end, in UTC milliseconds. The default is 24 hours. Request up to 30 days at a time. On each subsequent page keep from fixed and set to to the previous nextTo until null. Missing intervals stay absent. A zero-feed snapshot has null totals.
