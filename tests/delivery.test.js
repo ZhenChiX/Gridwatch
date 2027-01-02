@@ -99,7 +99,13 @@ test("Browser refuses future, regressed or damaged files and can recover", async
   }
   data = { ...sample, checked: now + 1 };
   assert.equal((await readSummary(now, true, sample)).checked, now + 1);
-  assert.ok(urls.every((u) => u.host === "raw.githubusercontent.com"));
+  assert.ok(
+    urls.every(
+      (u) =>
+        u.origin === "https://gridwatch-data.techdemo.workers.dev" &&
+        u.pathname === "/latest.json",
+    ),
+  );
   assert.ok(urls[0].searchParams.has("window"));
   assert.ok(urls.at(-1).searchParams.has("retry"));
   assert.equal(ageText(now, now + 123 * 60000), "2 h 3 min ago");

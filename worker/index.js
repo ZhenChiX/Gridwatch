@@ -1,3 +1,4 @@
+import { manual } from "./manual.js";
 import { collectFile } from "./collect.js";
 import { expired, interval } from "../src/collector.ts";
 import { day } from "../src/history.ts";
@@ -76,6 +77,7 @@ async function refresh(db) {
   console.log(JSON.stringify({ checked, reporting: good.length, ...totals }));
   if (!good.length)
     throw Error("All feeds unavailable. Diagnostics published.");
+  return { checked, reporting: good.length };
 }
 
 const headers = {
@@ -86,7 +88,11 @@ const headers = {
 };
 const json = (obj, status = 200) => Response.json(obj, { status, headers });
 const mode = (env) =>
-  env.COLLECTION_ENABLED === "true" ? "enabled" : "standby";
+  env.COLLECTION_ENABLED === true ||
+  (typeof env.COLLECTION_ENABLED === "string" &&
+    env.COLLECTION_ENABLED.trim() === "true")
+    ? "enabled"
+    : "standby";
 function number(params, name, fallback) {
   if (!params.has(name)) return fallback;
   const value = params.get(name);
@@ -183,6 +189,7 @@ export default {
   },
   async fetch(req, env) {
     const { pathname, searchParams } = new URL(req.url);
+    if (pathname === "/manual") return manual(req, env, refresh, mode(env));
     if (req.method !== "GET")
       return Response.json(
         { error: "GET only" },

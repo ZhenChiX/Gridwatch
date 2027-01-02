@@ -1,6 +1,6 @@
 # Monitoring Gridwatch
 
-[System status](https://zhenchix.github.io/Gridwatch/#status) · [Refresh runs](https://github.com/ZhenChiX/Gridwatch/actions/workflows/refresh.yml) · [Data commits](https://github.com/ZhenChiX/Gridwatch/commits/gridwatch-data/) · [Update policy](UPDATES.md)
+[System status](https://zhenchix.github.io/Gridwatch/#status) · [Worker health](https://gridwatch-data.techdemo.workers.dev/api/v1/health) · [Recent snapshots](https://gridwatch-data.techdemo.workers.dev/api/v1/history) · [Update policy](UPDATES.md)
 
 ## December 31 incident, Pacific time
 
@@ -15,7 +15,7 @@ The old display used the number of unexpired sources as the number reporting. On
 | Signal | What Gridwatch measures | What to do |
 | --- | --- | --- |
 | Last collection age | UTC check time compared with the viewer or probe clock | At 30 minutes review scheduling. At 45 minutes confirm that counts have disappeared. Check local time before investigating a future timestamp. |
-| Missing heartbeat | Successful HTTP response with a collection time that stopped advancing | Compare the run history with data commits. No runs suggests dispatch trouble. A recent failed run calls for inspecting the failed step. A newer branch than file suggests cache delay. |
+| Missing heartbeat | Successful HTTP response with a collection time that stopped advancing | Check Cron events, invocation errors, D1 storage and the last snapshot. Distinguish scheduled events from manual requests in Worker logs. |
 | Provider status | HTTP codes, timeouts, bad payloads, incomplete GIS results and rate-limit pauses | Check one provider at a time. A permission error needs a source review. Never infer zero from missing data. Honor Retry-After. |
 | Duration | Milliseconds from each read's start through parsing, validation and grouping | Compare like sources over time. Older observations and paused requests have no timing. A slow response is distinct from late scheduling. |
 | Volume | Report count rises or falls by at least 25 and the larger count is at least three times the smaller | Review only adjacent successful reads under 30 minutes apart. A storm, restoration or change in reporting can be real. Verify with official sources before interpreting. No automatic suppression. |
@@ -26,11 +26,11 @@ The status page uses up to 96 observations in the last 24 hours from the shared 
 
 ## Independent check
 
-Run `npm run --silent monitor` with the project Node version. It requests only the shared GitHub file once and emits structured JSON. Exit 0 indicates a fresh file with all feeds, 1 indicates overdue, expired or missing coverage, and 2 indicates failure to retrieve or validate a file. Recent flags appear in the events field. Recovery and volume flags alone do not make a fresh file fail.
+Run `npm run --silent monitor` with the project Node version. It requests only the shared Worker summary once and emits structured JSON. Exit 0 indicates a fresh file with all feeds, 1 indicates overdue, expired or missing coverage, and 2 indicates failure to retrieve or validate a file. Recent flags appear in the events field. Recovery and volume flags alone do not make a fresh file fail.
 
 For unattended operation, run this check every five minutes on a separate scheduler with an owner and a private destination for notifications. Alert once per incident, escalate a persistent failure, then send one recovery message. Track the checker's own heartbeat. A monitor on the same schedule as the collector can go silent with it. **No outside scheduler, paging account or continuous alert delivery is configured by this release.** The workflow records warnings on the next run and fails after publishing diagnostics if every provider was unavailable.
 
-For a manual recovery, first check for a queued or running refresh and read the latest file. If overdue and idle, dispatch the existing refresh once. Confirm a newer timestamp on the data branch and status page. Avoid retry bursts. The collector skips a run less than 14 minutes after the previous observation and applies provider cooldowns. Repeated schedule gaps warrant moving the trigger to a monitored scheduler with a narrowly authorized dispatch credential stored outside the frontend.
+For manual recovery, check active runs, cooldowns and health. If overdue, use the [protected form](WORKER.md) once and confirm a newer timestamp. Leave the GitHub workflow disabled.
 
 ## How this relates to utility operations
 

@@ -1,4 +1,4 @@
-# Technology and architecture · v0.4.6
+# Technology and architecture · v0.4.7
 
 ## Decisions
 
@@ -8,18 +8,19 @@
 | Mapping | Leaflet 1.9, GeoJSON, Esri World Topographic tiles | Simple point grouping and a four-feature polygon overlay work without an authenticated map service. |
 | Styling | CSS, Inter, Lucide React | Responsive panels and locally bundled fonts and icons. |
 | Data | A shared latest JSON file, a bundled archive and a local place index | Current reports and the reproducible example stay separate. |
-| Build | Vite 8, npm lockfile, Node.js 24.5+ | Static assets with relative paths. Node also runs the scheduled collector in GitHub Actions. |
+| Build | Vite 8, npm lockfile, Node.js 24.5+ | Static assets with relative paths. Cloudflare Workers runs the scheduled collector. |
 | QA | Node test runner and Playwright Core with Chromium | Reconcile counts and verify the built site under a nested base path. |
 
-Gridwatch consumes data originally published through ArcGIS REST and vector tiles. Leaflet renders the map. The ArcGIS Maps SDK and ArcGIS Pro are optional future integration points. The [shared collector](UPDATES.md) runs in GitHub Actions. No application server or database runs on GitHub Pages.
+Gridwatch consumes data originally published through ArcGIS REST and vector tiles. Leaflet renders the map. The ArcGIS Maps SDK and ArcGIS Pro are optional future integration points. The [shared collector](UPDATES.md) runs on Cloudflare and saves observations in D1. No application server or database runs on GitHub Pages.
 
 ## Data flow
 
 ```mermaid
 flowchart LR
-  U[Three utility sources] --> J[GitHub Actions collector]
+  U[Three utility sources] --> J[Cloudflare Worker Cron]
   W[NOAA station observations] --> J
-  J --> L[Latest grouped JSON and recent checks]
+  J --> DB[D1 summary and snapshots]
+  DB --> L[Worker read API]
   L --> C
   A[Local normalized capture] -->|optional offline aggregation| B[Grouped snapshot]
   B --> C[Validate and filter in React]

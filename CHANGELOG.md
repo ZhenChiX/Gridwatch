@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.4.7 · 2027-01-02
+
+- Point the map and freshness probe at the shared Cloudflare Worker. Keep GitHub Pages for static delivery.
+- Save grouped observations in D1 and serve [history, health and individual snapshots](docs/WORKER.md). Support a protected manual check with the same cooldown as Cron.
+- Keep the GitHub collector available for manual rollback. Never run both collectors together.
+
 ## 0.4.6 · 2027-01-01
 
 - Separate delivery failures, late collections and unavailable providers. Preserve the 45-minute expiry rule. Allow a manual recheck of the shared file.

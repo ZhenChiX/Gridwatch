@@ -1,6 +1,6 @@
 # How Gridwatch updates
 
-[Live map](https://zhenchix.github.io/Gridwatch/) · [December example](https://zhenchix.github.io/Gridwatch/?view=archive) · [Latest grouped file](https://raw.githubusercontent.com/ZhenChiX/Gridwatch/gridwatch-data/latest.json) · [Run history](https://github.com/ZhenChiX/Gridwatch/actions/workflows/refresh.yml)
+[Live map](https://zhenchix.github.io/Gridwatch/) · [December example](https://zhenchix.github.io/Gridwatch/?view=archive) · [Latest grouped file](https://gridwatch-data.techdemo.workers.dev/latest.json) · [Worker health](https://gridwatch-data.techdemo.workers.dev/api/v1/health) · [Recent snapshots](https://gridwatch-data.techdemo.workers.dev/api/v1/history)
 
 **[Infrastructure](INFRASTRUCTURE.md)** has its own update rules. The browser requests public ArcGIS features on demand. Reload requests the active layers again. The retrieval time is separate from the publisher’s last edit and the outage collector. Historical district measures are fixed.
 
@@ -34,12 +34,12 @@ Times in the source panels use Pacific time, including daylight saving changes. 
 | Stage | Timing | What it does |
 | --- | --- | --- |
 | Utility reporting | Set by each provider | A change can take time to appear in its map. |
-| GitHub Actions | Target minutes 07, 22, 37 and 52 each hour | One shared job reads the three utilities and regional METAR weather, even if nobody is viewing the site. |
-| File distribution | GitHub can cache responses for several minutes | One shared file contains aggregate observations, station wind readings and status. Browsers share a five-minute cache key. Check again uses a separate 30-second key and a cooldown. |
+| Cloudflare Cron | Target minutes 07, 22, 37 and 52 each hour | One shared job reads the three utilities and regional METAR weather, even if nobody is viewing the site. |
+| Worker and D1 | Latest saved observation on request | One shared file contains aggregate observations, station wind readings and status. Browsers share a five-minute cache key. Check again uses a separate 30-second key and a cooldown. |
 | Browser | On opening, then about every 5 minutes while visible | Checks the shared file and resumes when returning to a tab if due. |
 | Expiry | Checked about every 30 seconds while visible | Removes outdated totals after the 45-minute threshold. |
 
-Opening or refreshing the page cannot force an upstream update. A typical schedule makes 96 requests per utility per day, plus any manual or collector-code runs. The interval is a project setting. Provider quotas are unconfirmed and refresh times can vary. GitHub can delay or skip scheduled jobs, especially during high load. See [GitHub scheduling notes](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+Opening the map only reads saved outage data. A full day has 96 scheduled checks. Source backoff, missing runs or a recent manual collection can reduce requests. Provider quotas are unconfirmed.
 
 ## What is included?
 
@@ -57,8 +57,8 @@ The first v0.3 [collector run](https://github.com/ZhenChiX/Gridwatch/actions/run
 
 ## Operations
 
-- Source lives on [main](https://github.com/ZhenChiX/Gridwatch/tree/main). The [workflow](../.github/workflows/refresh.yml) runs on a schedule, manual dispatch or changes to the specified collector files. Each run uses a read-only collection job and a separate publishing job.
-- The collector deduplicates incidents within each utility and groups by nearest place and cause. Data is processed in memory. Aggregate rows, timestamps, source status, station weather and a bounded history go to [gridwatch-data](https://github.com/ZhenChiX/Gridwatch/tree/gridwatch-data). Git retains previous public summary commits. The site consumes only the latest one. There is no historical database.
+- The [release source](https://github.com/ZhenChiX/Gridwatch/tree/cloudflare-collector) includes the [Worker](WORKER.md). The old GitHub collector is disabled. The former gridwatch-data branch is a historical record.
+- The Worker deduplicates incidents within each utility and groups by nearest place and cause. D1 stores source status, timestamps, grouped impacts and weather with every saved observation. The latest response includes up to 95 previous checks from the last day. Query older checks with the history API.
 - GitHub Pages serves the [gh-pages branch](https://github.com/ZhenChiX/Gridwatch/tree/gh-pages) root. Data updates do not rebuild the frontend. For UI changes run `npm ci`, `npm run check` and `npm run test:browser`. Publish the contents of `dist/` plus `.nojekyll` to that branch. Keep the source and data branches separate.
-- For a delayed feed, check the last successful run and latest file timestamp. If the source is unavailable, check the provider and schema before rerunning. Do not replace current reports with an archived sample. To stop polling, disable the workflow under Actions. Scheduled jobs in inactive public repositories may be disabled after 60 days.
+- For a delay, inspect Worker logs and compare health with the last two snapshots. For an intentional pause set COLLECTION_ENABLED to false. Disable manual access separately by removing MANUAL_REFRESH_KEY. See [recovery](MONITORING.md).
 - To check the collector locally run `node scripts/collect.js`. Utility requests time out after 15 seconds. Optional weather times out after 12 seconds. Pass a path to the previous latest.json as the first argument to build the rolling window. Runs starting within 14 minutes of the last recorded check skip all upstream requests. HTTP 429 pauses that provider for at least an hour. A longer Retry-After extends the pause. HTTP 503 with Retry-After also pauses collection for that provider. There is no immediate retry loop. Error results are retried on the next scheduled run. For a persistent rate-limit response, pause collection and review provider requirements before resuming.

@@ -1,6 +1,6 @@
 {
   "name": "gridwatch",
-  "version": "0.4.6",
+  "version": "0.4.7",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "vite",
     "worker:build": "wrangler deploy --dry-run --outdir artifacts/worker",
-    "worker:check": "npm run worker:build && node scripts/dashboard-worker.js && node scripts/test-worker.js",
+    "worker:check": "npm run worker:build && node scripts/dashboard-worker.js && node scripts/test-worker.js && node scripts/test-manual.js",
     "monitor": "node --use-env-proxy --use-system-ca scripts/monitor.js",
     "build": "tsc --noEmit && vite build",
     "test": "node --test --test-isolation=none tests/*.test.js",

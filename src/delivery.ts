@@ -3,10 +3,12 @@ import { checkPayload } from "./live.ts";
 import type { WindowFile } from "./history.ts";
 
 export const poll = 300000;
-export const workerUrl = import.meta.env?.VITE_GRIDWATCH_SUMMARY_URL;
-export const summaryUrl =
-  workerUrl ||
+const legacyUrl =
   "https://raw.githubusercontent.com/ZhenChiX/Gridwatch/gridwatch-data/latest.json";
+export const summaryUrl =
+  import.meta.env?.VITE_GRIDWATCH_SUMMARY_URL ||
+  "https://gridwatch-data.techdemo.workers.dev/latest.json";
+export const workerUrl = summaryUrl === legacyUrl ? undefined : summaryUrl;
 export async function readSummary(
   now: number,
   manual: boolean,

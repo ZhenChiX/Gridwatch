@@ -22,7 +22,7 @@ export type Note = {
   links: Pair[];
   metadata?: string;
 };
-const repo = "https://github.com/ZhenChiX/Gridwatch/blob/main/";
+const repo = "https://github.com/ZhenChiX/Gridwatch/blob/cloudflare-collector/";
 const methods: Pair = ["Research and methods", repo + "docs/RESEARCH.md"];
 const data: Pair = ["Data and provenance", repo + "docs/DATA.md"];
 const infra: Pair = ["Layer methods", repo + "docs/INFRASTRUCTURE.md"];

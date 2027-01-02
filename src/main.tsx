@@ -144,7 +144,7 @@ function Coverage({
         <a
           href={
             workerUrl
-              ? "https://github.com/ZhenChiX/Gridwatch/blob/cloudflare-collector/docs/WORKER.md"
+              ? "https://github.com/ZhenChiX/Gridwatch/blob/cloudflare-collector/docs/UPDATES.md"
               : "https://github.com/ZhenChiX/Gridwatch/blob/main/docs/UPDATES.md"
           }
           target="_blank"

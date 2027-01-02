@@ -1,10 +1,18 @@
 # Cloudflare Worker and D1 history
 
-This branch is staged separately from the public site. A push without a change to the stage file does not provision resources or switch traffic. Choose one deployment method. The manual Gridwatch installation uses the existing gridwatch-data Worker. The optional automation targets a different name, gridwatch-collector. Do not point both schedules at the same providers.
+[Worker health](https://gridwatch-data.techdemo.workers.dev/api/v1/health) · [Recent snapshots](https://gridwatch-data.techdemo.workers.dev/api/v1/history)
+
+The live map reads the gridwatch-data Worker. Its DB binding points to gridwatch_data in D1. The similarly named GitHub branch is frozen. The optional automated deployment targets a separate Worker. Keep just one collector enabled.
 
 ## Manual deployment
 
 Follow [the dashboard guide](CLOUDFLARE.md). For a fresh build on Node 24.5 or later use `npm ci`, `npm run check` and `npm run worker:check`. The last command generates artifacts/dashboard/worker.js and schema.sql and exercises the generated module with temporary D1 and simulated upstreams. The optional offline data export is [tools/archive.html](../tools/archive.html). Use `node scripts/test-export.js` with Chromium to verify it.
+
+## Manual refresh
+
+Open [the operator form](https://gridwatch-data.techdemo.workers.dev/manual) directly. The deployed Worker checks the submitted key against the production secret MANUAL_REFRESH_KEY. Use 32–128 random printable ASCII characters without spaces. Keep it out of the frontend, Git, chat and URLs. Remove the secret to disable the form.
+
+A successful POST saves one check. HTTP 409 means another run holds the lease or the previous check was less than 14 minutes ago. The form also works during Cron standby. A manual check can cause the next scheduled check to skip. To verify Cron, leave the form alone for two scheduled slots and compare scheduled events in Cloudflare logs with D1 timestamps. Snapshot records alone cannot distinguish the trigger.
 
 ## Read API
 
@@ -23,7 +31,7 @@ The scheduled handler claims a two-minute lease, rejects retries under 14 minute
 1. Check that the intended account has a workers.dev subdomain and that the names gridwatch-collector and gridwatch-data are reserved for this project. Store CLOUDFLARE_ACCOUNT_ID and a short-lived account-scoped CLOUDFLARE_API_TOKEN in GitHub Actions secrets. The deployment needs D1 Edit and Workers Scripts Edit. Keep keys outside the repository and chat.
 2. On the cloudflare-collector branch create .github/gridwatch-stage with only the word standby and push that change. The deployment job tests the bundle, creates or looks up D1, applies its migration and deploys with collection disabled. Check the deployment log and URL. A new empty database should return 503 at /latest.json. Confirm /api/v1/health reports schemaReady true and collection standby.
 3. During a controlled handoff, suspend the legacy schedule, wait for in-flight work to finish and respect any existing provider cooldowns. Do not run two live collectors. Keep the prior file available. Change the stage file to live and push. Verify two successive timestamps, counts, credentials, actual CPU budget and file size before routing users. If verification fails, revert the stage to standby and resume the original collector.
-4. Build the Pages client with VITE_GRIDWATCH_SUMMARY_URL set to the full HTTPS Worker URL ending in /latest.json. Run the probe with GRIDWATCH_SUMMARY_URL pointing to the same file. The default build still reads GitHub. Roll back by rebuilding without the override and restoring the earlier collector only after disabling the Worker. Check freshness again.
+4. Build the Pages client with VITE_GRIDWATCH_SUMMARY_URL set to the full HTTPS Worker URL ending in /latest.json. Run the probe with GRIDWATCH_SUMMARY_URL pointing to the same file. The default build uses the production Worker. For a rollback to GitHub, stop Cloudflare collection, restore the previous workflow and verify a fresh GitHub summary before restoring the earlier Pages build. Check freshness again.
 5. Run an independent freshness probe every five minutes from separate infrastructure. Alert on a missing heartbeat even if the map loads. Track errors, CPU, response size, delivery age and observed gaps over a full week. Revoke temporary deployment credentials afterward.
 
 ## Reproduce the recorded baseline

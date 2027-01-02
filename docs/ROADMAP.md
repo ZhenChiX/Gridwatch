@@ -12,8 +12,7 @@ The first goal is a defensible area comparison and a repeatable map request work
 | 0.4 | Infrastructure map with six ArcGIS sources, historical shading, GIS directory and a correction lab | [Walkthrough](INFRASTRUCTURE.md), service checks, mocked failures and rollback tests |
 | 0.4.5 | Printable local brief with utility reporting links and a reproducible place selection | [Community request and subtotal checks](NEIGHBORHOOD-BRIEF.md) |
 | 0.4.6 | Identify delays, failed requests, recoveries and volume anomalies | [Status log and monitor](MONITORING.md) |
-
-The hosted API originally proposed for 0.3 follows the data quality milestone. The static client now accepts a series of observations so the same analysis can be tested before introducing hosting costs.
+| 0.4.7 | Switch live reads to Cloudflare and store snapshots in D1 | [Worker and history API](WORKER.md) |
 
 ## Next five working days
 
@@ -34,7 +33,9 @@ The hosted API originally proposed for 0.3 follows the data quality milestone. T
 
 **Exit test** — Publish a coverage report and reconciliation results. No district has an inferred construction date or condition grade.
 
-## v0.5 · Shared API and scheduler
+## v0.5 · History and map inspection
+
+The API is in place. Remaining work includes selecting a recorded time from the header, returning to live mode, comparing changes in Analytics with coverage and gap checks, and bringing the neighborhood brief into the map inspector. Verify unattended scheduling and recovery before release.
 
 - Preserve the observation contract in [architecture](TECH_STACK.md). Add a versioned endpoint for bounded time ranges with feed status, observation times, source versions and missing intervals.
 - Evaluate a monitored scheduler with per-provider budgets, timeout handling, Retry-After support and alerting. Cache public summaries independently of user traffic. Move history out of the latest payload as it grows.

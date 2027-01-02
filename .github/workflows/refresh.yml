@@ -1,14 +1,7 @@
 name: Refresh regional outage summary
+# Manual rollback only. Stop the Cloudflare collector before dispatching.
 on:
-  schedule:
-    - cron: '7 * * * *'
-    - cron: '22 * * * *'
-    - cron: '37 * * * *'
-    - cron: '52 * * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/refresh.yml', 'scripts/collect.js', 'worker/collect.js', 'src/collector.ts', 'src/failure.ts', 'src/live.ts', 'src/history.ts', 'src/weather.ts']
 permissions:
   contents: read
 concurrency:

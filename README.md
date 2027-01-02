@@ -8,6 +8,12 @@ Explore reported outages around Puget Sound. Select utilities, compare nearby pl
 
 [Utility research and methods](docs/RESEARCH.md) · [Technology and architecture](docs/TECH_STACK.md) · [Data sources and limitations](docs/DATA.md) · [Milestones](docs/ROADMAP.md) · [Release notes](CHANGELOG.md)
 
+## Cloudflare handoff · v0.4.7
+
+[Worker health](https://gridwatch-data.techdemo.workers.dev/api/v1/health) · [Recent snapshots](https://gridwatch-data.techdemo.workers.dev/api/v1/history) · [Operator guide](docs/WORKER.md)
+
+The Worker collects outage and wind data every 15 minutes when scheduled. D1 saves grouped snapshots. The public map reads the latest summary and up to a day of recent checks. The old GitHub refresh workflow is paused.
+
 ## System status · v0.4.6
 
 [Open status](https://zhenchix.github.io/Gridwatch/#status) to check the last collection, provider response times and gaps in the last 24 hours. Export flagged checks or run `npm run monitor` for a single independent freshness check. [Incident report and monitoring guide](docs/MONITORING.md)
@@ -51,7 +57,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. To test the static build, run `npm run check` and then `npm run preview`. Any static web host can serve the contents of `dist/` over HTTP. Relative asset paths support a project subdirectory such as `/Gridwatch/`. The basemap loads from Esri and the latest file comes from GitHub over the network. See [operations](docs/UPDATES.md) for branch roles and troubleshooting.
+Open the local URL printed by Vite. To test the static build, run `npm run check` and then `npm run preview`. Any static web host can serve the contents of `dist/` over HTTP. Relative asset paths support a project subdirectory such as `/Gridwatch/`. The basemap loads from Esri and the latest file comes from the Cloudflare Worker. See [operations](docs/UPDATES.md) for branch roles and troubleshooting.
 
 ## Try the archived example
 

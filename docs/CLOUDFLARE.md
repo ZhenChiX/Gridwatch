@@ -2,6 +2,8 @@
 
 Use the existing Worker at https://gridwatch-data.techdemo.workers.dev and the D1 database bound to it. This manual route uses your Cloudflare login. No token, CLI, GitHub secret, billing upgrade or additional Worker is needed.
 
+**Existing production installation** · The steps below document the original migration. The map and monitor now default to the Worker. For routine checks use the [operator guide](WORKER.md). Leave the GitHub collector disabled. For a full rollback, restore the previous scheduled workflow definition before re-enabling it.
+
 ## Stage 1 • Install without changing the public site
 
 1. In Cloudflare, open **Compute → Workers & Pages → gridwatch-data → Bindings**. Confirm the D1 binding variable is exactly **DB**. Note the database it points to. Leave Cron off. Keep the existing Worker version available for rollback.
